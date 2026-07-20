@@ -1,0 +1,275 @@
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@source "../node_modules/@aganitha";
+
+@layer base {
+  :root {
+    --background: oklch(1.0000 0 0);
+    --foreground: oklch(0.3211 0 0);
+    --card: oklch(1.0000 0 0);
+    --card-foreground: oklch(0.3211 0 0);
+    --popover: oklch(1.0000 0 0);
+    --popover-foreground: oklch(0.3211 0 0);
+    --primary: oklch(0.5431 0.0927 194.7689);
+    --primary-foreground: oklch(1.0000 0 0);
+    --secondary: oklch(0.9665 0.0045 258.3247);
+    --secondary-foreground: oklch(0.4419 0.0375 257.2811);
+    --muted: oklch(0.9846 0.0017 247.8389);
+    --muted-foreground: oklch(0.5471 0.0321 263.2921);
+    --accent: oklch(0.9491 0.0295 188.8456);
+    --accent-foreground: oklch(0.5109 0.0861 186.3914);
+    --destructive: oklch(0.6496 0.2362 26.9032);
+    --destructive-foreground: oklch(1.0000 0 0);
+    --border: oklch(0.9427 0.0058 264.5317);
+    --input: oklch(0.9271 0.0075 260.7315);
+    --ring: oklch(0.5109 0.0861 186.3914);
+    --chart-1: oklch(0.5109 0.0861 186.3914);
+    --chart-2: oklch(0.7038 0.1230 182.5025);
+    --chart-3: oklch(0.6847 0.1479 237.3225);
+    --chart-4: oklch(0.5461 0.2152 262.8809);
+    --chart-5: oklch(0.3791 0.1378 265.5222);
+    --radius: 1.15rem;
+    --sidebar: oklch(0.9846 0.0017 247.8389);
+    --sidebar-foreground: oklch(0.3211 0 0);
+    --sidebar-primary: oklch(0.6225 0.2041 259.9027);
+    --sidebar-primary-foreground: oklch(1.0000 0 0);
+    --sidebar-accent: oklch(0.9510 0.0267 237.5723);
+    --sidebar-accent-foreground: oklch(0.3742 0.1844 263.9420);
+    --sidebar-border: oklch(0.9271 0.0075 260.7315);
+    --sidebar-ring: oklch(0.6225 0.2041 259.9027);
+    --font-sans: Inter, sans-serif;
+    --font-serif: Source Serif 4, serif;
+    --font-mono: JetBrains Mono, monospace;
+    --shadow-color: oklch(0 0 0);
+    --shadow-opacity: 0.1;
+    --shadow-blur: 3px;
+    --shadow-spread: 0px;
+    --shadow-offset-x: 0;
+    --shadow-offset-y: 1px;
+    --shadow-x: 0;
+    --shadow-y: 1px;
+    --letter-spacing: 0em;
+    --spacing: 0.25rem;
+    --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+    --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+    --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+    --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+    --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
+    --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
+    --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
+    --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+    --tracking-normal: 0em;
+  }
+
+  .dark {
+    --background: oklch(0.1831 0.0309 263.3831);
+    --foreground: oklch(0.9674 0.0013 286.3752);
+    --card: oklch(0.2101 0.0318 264.6645);
+    --card-foreground: oklch(0.9197 0.0040 286.3202);
+    --popover: oklch(0.2077 0.0398 265.7549);
+    --popover-foreground: oklch(0.9674 0.0013 286.3752);
+    --primary: oklch(0.5431 0.0927 194.7689);
+    --primary-foreground: oklch(1.0000 0 0);
+    --secondary: oklch(0.2795 0.0368 260.0310);
+    --secondary-foreground: oklch(0.9288 0.0126 255.5078);
+    --muted: oklch(0.2449 0.0388 264.3540);
+    --muted-foreground: oklch(0.7118 0.0129 286.0665);
+    --accent: oklch(0.7038 0.1230 182.5025);
+    --accent-foreground: oklch(0.9319 0.0316 255.5855);
+    --destructive: oklch(0.6368 0.2078 25.3313);
+    --destructive-foreground: oklch(1.0000 0 0);
+    --border: oklch(0.3097 0.0508 262.1775);
+    --input: oklch(0.2441 0.0393 262.5897);
+    --ring: oklch(0.5109 0.0861 186.3914);
+    --chart-1: oklch(0.7845 0.1325 181.9120);
+    --chart-2: oklch(0.7038 0.1230 182.5025);
+    --chart-3: oklch(0.5109 0.0861 186.3914);
+    --chart-4: oklch(0.8549 0.1251 181.0707);
+    --chart-5: oklch(0.9100 0.0927 180.4256);
+    --radius: 1.15rem;
+    --sidebar: oklch(0.2101 0.0318 264.6645);
+    --sidebar-foreground: oklch(0.9276 0.0058 264.5313);
+    --sidebar-primary: oklch(0.7038 0.1230 182.5025);
+    --sidebar-primary-foreground: oklch(1.0000 0 0);
+    --sidebar-accent: oklch(0.5109 0.0861 186.3914);
+    --sidebar-accent-foreground: oklch(0.9527 0.0498 180.8012);
+    --sidebar-border: oklch(0.2441 0.0393 262.5897);
+    --sidebar-ring: oklch(0.7038 0.1230 182.5025);
+    --font-sans: Inter, sans-serif;
+    --font-serif: Source Serif 4, serif;
+    --font-mono: JetBrains Mono, monospace;
+    --shadow-color: oklch(0 0 0);
+    --shadow-opacity: 0.1;
+    --shadow-blur: 3px;
+    --shadow-spread: 0px;
+    --shadow-offset-x: 0;
+    --shadow-offset-y: 1px;
+    --shadow-x: 0;
+    --shadow-y: 1px;
+    --letter-spacing: 0em;
+    --spacing: 0.25rem;
+    --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+    --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+    --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+    --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+    --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
+    --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
+    --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
+    --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+  }
+  .theme {
+    --font-sans: var(--font-sans);
+    --font-mono: JetBrains Mono, monospace;
+    --font-serif: Source Serif 4, serif;
+    --radius: 1.15rem;
+    --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+    --tracking-tight: calc(var(--tracking-normal) - 0.025em);
+    --tracking-wide: calc(var(--tracking-normal) + 0.025em);
+    --tracking-wider: calc(var(--tracking-normal) + 0.05em);
+    --tracking-widest: calc(var(--tracking-normal) + 0.1em);
+    --font-heading: var(--font-sans);
+  }
+  body {
+    letter-spacing: var(--tracking-normal);
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Remove default focus ring and use subtle border instead */
+  input:focus,
+  select:focus,
+  textarea:focus,
+  button:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    ring: 0 !important;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+    ring: 0 !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+
+  /* Target shadcn/ui specific classes */
+  .focus\:ring-2:focus,
+  .focus-visible\:ring-2:focus-visible {
+    --tw-ring-shadow: 0 0 #0000 !important;
+    box-shadow: none !important;
+  }
+
+  /* Suppress browser focus outlines inside Recharts SVG/canvas wrappers */
+  .recharts-wrapper,
+  .recharts-wrapper:focus,
+  .recharts-wrapper *,
+  .recharts-wrapper *:focus,
+  .recharts-wrapper *:focus-visible,
+  .recharts-surface,
+  .recharts-surface:focus,
+  .recharts-surface *:focus,
+  .recharts-surface *:focus-visible,
+  svg.recharts-surface,
+  .recharts-wrapper svg,
+  .recharts-wrapper>div:focus,
+  .recharts-layer:focus,
+  .recharts-scatter:focus,
+  .recharts-bar:focus,
+  .recharts-bar-rectangle:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Nuclear option: remove ALL focus outlines globally for SVG content */
+  svg *:focus {
+    outline: none !important;
+  }
+
+  /* Hide file input button and text completely */
+  input[type="file"] {
+    color: transparent;
+  }
+
+  input[type="file"]::file-selector-button {
+    display: none;
+  }
+
+  input[type="file"]::-webkit-file-upload-button {
+    display: none;
+  }
+}
+
+/* AG Grid base overrides — minimal, safe for v35 legacy theme */
+.ag-theme-alpine {
+  --ag-font-size: 13px;
+  --ag-font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ag-header-height: 48px;
+}
+
+.dark .ag-theme-alpine {
+  --ag-background-color: var(--card);
+  --ag-foreground-color: var(--card-foreground);
+  --ag-header-background-color: var(--muted);
+  --ag-header-foreground-color: var(--foreground);
+  --ag-odd-row-background-color: var(--card);
+  --ag-row-hover-color: var(--muted);
+  --ag-selected-row-background-color: color-mix(in oklch, var(--primary) 18%, transparent);
+  --ag-border-color: var(--border);
+  --ag-secondary-border-color: var(--border);
+  --ag-input-border-color: var(--border);
+  --ag-control-panel-background-color: var(--card);
+  --ag-subheader-background-color: var(--muted);
+}
+
+.dark .ag-theme-alpine .ag-root-wrapper,
+.dark .ag-theme-alpine .ag-root,
+.dark .ag-theme-alpine .ag-header,
+.dark .ag-theme-alpine .ag-body-viewport,
+.dark .ag-theme-alpine .ag-center-cols-viewport,
+.dark .ag-theme-alpine .ag-paging-panel,
+.dark .ag-theme-alpine .ag-row,
+.dark .ag-theme-alpine .ag-cell {
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+.dark .ag-theme-alpine .ag-header,
+.dark .ag-theme-alpine .ag-header-cell,
+.dark .ag-theme-alpine .ag-header-group-cell {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+.dark .ag-theme-alpine .ag-paging-panel,
+.dark .ag-theme-alpine .ag-select,
+.dark .ag-theme-alpine .ag-picker-field-wrapper,
+.dark .ag-theme-alpine .ag-input-field-input {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border-color: var(--border);
+}
+
+.dark .ag-theme-alpine .ag-icon,
+.dark .ag-theme-alpine .ag-paging-button,
+.dark .ag-theme-alpine .ag-paging-description,
+.dark .ag-theme-alpine .ag-paging-page-summary-panel {
+  color: var(--muted-foreground);
+}

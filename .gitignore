@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+__pycache__/
+*.pyc
+
+# build
+.next/
+out/
+build/
+dist/
+
+# environment
+.env
+.env*.local
+
+# misc
+.DS_Store
+*.log
+mypy_cache/
+.pytest_cache/
+
+# Docker
+docker-compose.override.yml
+
+# IDE
+.vscode/
+.idea/

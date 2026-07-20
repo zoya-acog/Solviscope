@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: solviscope_backend
+    labels:
+      user: "${USER}"
+      description: "HimNet Mixture Solubility Prediction API"
+    environment:
+      - CHECKPOINT_PATH=/app/best_checkpoint.pt
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_BACKEND_URL: http://backend:8000
+    container_name: solviscope_frontend
+    labels:
+      user: "${USER}"
+      description: "SolviScope Next.js Frontend"
+    environment:
+      - NEXT_PUBLIC_BACKEND_URL=http://backend:8000
+      - NEXT_PUBLIC_FASTAPI_URL=http://backend:8000
+      - DATABASE_PATH=/data/company.db
+    depends_on:
+      - backend

@@ -1,0 +1,10 @@
+SMILES_0,SMILES_1,SMILES_2,comp_1,comp_2,solute_comp,"Temperature, K",Solute_name,Solvent1,Solvent2,EXP_solubility_mg_mL
+Cc1nc2n(c(=O)c1CCN1CCC(c3noc4cc(F)ccc34)CC1)CCCC2,COC(C)(C)C,CO,0.505330442937604,0.4946695570623959,1.0,298.15,Risperidone,MTBE [tert-Butylmethylether],Methanol,20.0
+Cc1nc2n(c(=O)c1CCN1CCC(c3noc4cc(F)ccc34)CC1)CCCC2,COC(C)(C)C,CO,0.25401925662127434,0.7459807433787257,1.0,298.15,Risperidone,MTBE [tert-Butylmethylether],Methanol,25.3
+Cc1nc2n(c(=O)c1CCN1CCC(c3noc4cc(F)ccc34)CC1)CCCC2,COC(C)(C)C,CO,0.10193546648740749,0.8980645335125925,1.0,298.15,Risperidone,MTBE [tert-Butylmethylether],Methanol,27.8
+Cc1nc2n(c(=O)c1CCN1CCC(c3noc4cc(F)ccc34)CC1)CCCC2,CC(C)O,O,0.41485752216107413,0.5851424778389259,1.0,298.15,Risperidone,IPA [Propan-2-ol],Water,37.6
+Cc1nc2n(c(=O)c1CCN1CCC(c3noc4cc(F)ccc34)CC1)CCCC2,CC(C)O,O,0.07302364228083323,0.9269763577191668,1.0,298.15,Risperidone,IPA [Propan-2-ol],Water,1.5
+Cc1nc2n(c(=O)c1CCN1CCC(c3noc4cc(F)ccc34)CC1)CCCC2,CC#N,O,0.5092887163265458,0.49071128367345423,1.0,298.15,Risperidone,Acetonitrile,Water,56.1
+Cc1nc2n(c(=O)c1CCN1CCC(c3noc4cc(F)ccc34)CC1)CCCC2,CC#N,O,0.10339438504521743,0.8966056149547826,1.0,298.15,Risperidone,Acetonitrile,Water,1.8
+Cc1nc2n(c(=O)c1CCN1CCC(c3noc4cc(F)ccc34)CC1)CCCC2,CC(=O)OC(C)C,CO,0.5092178058834241,0.4907821941165758,1.0,298.15,Risperidone,iso-Propyl Acetate,Methanol,36.3
+Cc1nc2n(c(=O)c1CCN1CCC(c3noc4cc(F)ccc34)CC1)CCCC2,CC(=O)OC(C)C,CO,0.2569776732501055,0.7430223267498944,1.0,298.15,Risperidone,iso-Propyl Acetate,Methanol,43.4

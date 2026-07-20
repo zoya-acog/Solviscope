@@ -1,0 +1,11 @@
+type_of_surfactant_1,surfactant_1,SMILES,temp_C,true_log10_cmc_M
+nonionic,n-Dodecyl-beta-D-maltopyranoside,CCCCCCCCCCCCO[C@@H]1O[C@H](CO)[C@@H](O[C@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2O)[C@H](O)[C@H]1O,25,-3.77
+nonionic,MEGA-8,CCCCCCCC(=O)N(C)C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)CO,25,-1.16
+anionic,"lithium-2,2,3,3,4,4,5,5,6,6,7,7,7-tridecafluoroheptanoate",O=C([O-])C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F.[Li+],25,0.36
+anionic,sodium hexyl sulfate,CCCCCCOS(=O)(=O)[O-].[Na+],25,-0.42
+anionic,sodium hexyl sulfate,CCCCCCOS(=O)(=O)[O-].[Na+],40,-0.36
+cationic,N-(3-(dimethylbenzylammonium)propyl)lauramidechloride,CCCCCCCCCCCC(=O)NCCC[N+](C)(C)Cc1ccccc1.[Cl-],25,0.56
+cationic,"N-hexadecyl–N,N-dimethyl-N-(o-hydroxymethyl)benzylammoniumchloride",CCCCCCCCCCCCCCCC[N+](C)(C)Cc1ccccc1CO.[Cl-],25,0.56
+cationic,"N-tetradecyl–N,N-dimethyl-N-(o-hydroxymethyl)benzylammoniumchloride",CCCCCCCCCCCCCC[N+](C)(C)Cc1ccccc1CO.[Cl-],25,0.45
+zwitterionic,unknown,CCCCCCCCCCCCCCC(C(=O)[O-])[n+]1ccccc1,40,-4.13
+zwitterionic,unknown,CCCCCCCCCCCC[n+]1cccc(C(=O)[O-])c1,50,-2.82

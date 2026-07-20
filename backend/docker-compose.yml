@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  himnet-api:
+    build: .
+    container_name: himnet_api
+    labels:
+      user: "${USER}"
+      description: "HimNet Mixture Solubility Prediction API"
+    environment:
+      - CHECKPOINT_PATH=/app/best_checkpoint.pt

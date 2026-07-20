@@ -1,0 +1,16 @@
+__pycache__
+*.pyc
+*.pyo
+.git
+.gitignore
+*.md
+docker-compose.yml
+Dockerfile
+.dockerignore
+.env
+.env.*
+*.egg-info
+build/
+dist/
+.mypy_cache
+.pytest_cache
