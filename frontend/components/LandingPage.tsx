@@ -33,7 +33,7 @@ function IconValidate() {
   );
 }
 
-/** Step 4 – Predict: brain */
+/** Step 3 – Rank: brain */
 function IconPredict() {
   return (
     <svg viewBox="0 0 40 40" fill="none" className="h-8 w-8 stroke-primary" strokeWidth={1.5}>
@@ -65,8 +65,8 @@ const steps = [
   {
     id: 3,
     Icon: IconPredict,
-    title: "Predict",
-    desc: "Our models predict properties for your solvent systems.",
+    title: "Rank",
+    desc: "Our model rank-orders solvent and antisolvent candidates for your compound across mixture compositions.",
   },
 ];
 
@@ -82,15 +82,15 @@ export default function LandingPage() {
       <section className="flex flex-col items-center justify-center px-6 pb-6 pt-10 text-center">
         {/* Title */}
         <h1 className="mb-2 text-4xl font-black tracking-tight text-foreground md:text-5xl">
-          SOLVISCOPE
+          SOLVISCOPE-MIXTURES
         </h1>
         <p className="mb-4 text-lg font-semibold text-muted-foreground">
-          Solvent Prediction Platform
+          Solvent-Antisolvent Ranking Platform
         </p>
 
         {/* Info Text */}
         <p className="max-w-3xl text-sm text-muted-foreground leading-relaxed">
-          SolviScope predicts properties of solvents in various systems. Built on advanced machine learning models, it enables researchers to rapidly evaluate solvent systems, reduce experimental workload, and accelerate research.
+          SolviScope-Mixtures rank-orders solvent and solvent-antisolvent pairs for organic compounds using a mixture-aware machine learning model. Designed to help researchers prioritize which systems to test — reducing experimental workload and accelerating the path to the right solvent system.
         </p>
 
         {/* CTA button */}
@@ -100,7 +100,7 @@ export default function LandingPage() {
             onClick={() => router.push("/predict")}
             className="rounded-lg bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 hover:opacity-90 active:scale-95 transition-all"
           >
-            Start Prediction
+            Start Ranking
           </button>
         </div>
       </section>

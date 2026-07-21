@@ -20,9 +20,9 @@ const SOLVENT_PAIRS = [
 
 /* ── Step definitions ── */
 const STEPS = [
-  { id: 1, label: "Input Data", sub: "Upload your dataset" },
-  { id: 2, label: "Validate", sub: "Review and Validate Data" },
-  { id: 3, label: "Predict", sub: "Analyze predictions & explore analogs" },
+  { id: 1, label: "Input Data", sub: "Upload your compound" },
+  { id: 2, label: "Validate", sub: "Review and validate input" },
+  { id: 3, label: "Rank", sub: "Explore ranked solvent pairs" },
 ];
 
 /* ── Mixture options ── */
@@ -228,7 +228,6 @@ export default function PredictionWizard() {
 
     // Input mode (Default or Custom or Batch)
   const [inputType, setInputType] = useState<"default" | "custom" | "single">("default");
-  const [customInputMode, setCustomInputMode] = useState<"single" | "batch">("single");
 
   // Custom Input State
   const [soluteSmiles, setSoluteSmiles] = useState("");
@@ -469,29 +468,15 @@ export default function PredictionWizard() {
     let rowsToValidate: ValidatedRow[] = [];
     
     if (inputType === "custom") {
-      if (customInputMode === "batch") {
-        rowsToValidate = previewRows.map((r) => ({
-          formulationId: r.formulationId,
-          mixtureId: r.mixtureId,
-          pairId: r.pairId,
-          smilesList: r.smiles,
-          temp_C: r.temp_C || "298.15",
-          ratios: r.ratios,
-          validity: "Validating" as const,
-        }));
-      } else {
-        // Single Entry mode for Custom
-        let sList = [soluteSmiles, solvent1Smiles, solvent2Smiles].filter(Boolean);
-        let rList = ["1.0", comp1 || "0", (1.0 - parseFloat(comp1 || "0")).toFixed(2)];
-        
-        rowsToValidate = [{
-          formulationId: "Custom-01",
-          smilesList: sList,
-          temp_C: temperature || "298.15",
-          ratios: rList,
-          validity: "Validating",
-        }];
-      }
+      rowsToValidate = previewRows.map((r) => ({
+        formulationId: r.formulationId,
+        mixtureId: r.mixtureId,
+        pairId: r.pairId,
+        smilesList: r.smiles,
+        temp_C: r.temp_C || "298.15",
+        ratios: r.ratios,
+        validity: "Validating" as const,
+      }));
     } else {
       // Default Matrix Sweep Mode
       rowsToValidate = [{
@@ -550,47 +535,9 @@ export default function PredictionWizard() {
     setAnalogsError(null);
     setAnalogsData(null);
 
-    fetch('/api/counterfactuals', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        smiles: activeAnalogsInput.smiles,
-        temp_C: parseFloat(String(activeAnalogsInput.temp)) || 25.0,
-        model_type: modelType || 'transformer',
-      }),
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          const errData = await res.json();
-          throw new Error(errData.error || 'Failed to generate analogs');
-        }
-        return res.json();
-      })
-      .then((data) => {
-        const mapItem = (v: any, fallbackDir?: string): CounterfactualVariant => ({
-          smiles: v.smiles || "",
-          pred_log10_cmc_M: typeof v.pred_log10_cmc_M === 'number' ? v.pred_log10_cmc_M : 0,
-          delta_y: v.delta_y,
-          direction: v.direction || fallbackDir,
-          confidence_score: v.confidence_score,
-          mol_weight: v.mol_weight,
-          tanimoto_similarity: v.tanimoto_similarity,
-          head_group_similarity: v.head_group_similarity,
-          change_description: v.change_description || v.edit_description,
-        });
-
-        setAnalogsData({
-          reference: mapItem(data.reference || {}, 'none'),
-          lower_cmc: (data.lower_cmc || []).map((x: any) => mapItem(x, 'lower')),
-          higher_cmc: (data.higher_cmc || []).map((x: any) => mapItem(x, 'higher')),
-        });
-      })
-      .catch((err) => {
-        setAnalogsError(err.message || 'An unexpected error occurred generating analogs.');
-      })
-      .finally(() => {
-        setIsAnalogsLoading(false);
-      });
+    // Counterfactuals API not available - show not supported message
+    setAnalogsError("Analogs generation is not available in this deployment.");
+    setIsAnalogsLoading(false);
   }, [activeAnalogsInput, modelType]);
 
   const handleCopySmiles = useCallback(async (smilesText: string) => {
@@ -1104,39 +1051,35 @@ export default function PredictionWizard() {
           <div className="rounded-xl border border-primary/10 bg-card p-6 shadow-lg shadow-primary/5 space-y-4">
             <div className="flex flex-col gap-3">
               <div>
-                <h2 className="text-lg font-bold text-foreground">User Input</h2>
-                <p className="text-xs text-muted-foreground mt-1">Provide your input data to evaluate properties.</p>
+                <h2 className="text-lg font-bold text-foreground">Compound Input</h2>
+                <p className="text-xs text-muted-foreground mt-1">Enter your compound to rank solvent-antisolvent pairs.</p>
               </div>
 
-              {/* SEGMENTED TAB TOGGLE */}
-              <div className="flex w-fit rounded-lg bg-accent/40 p-1 border border-primary/10">
-                <button
-                  type="button"
-                  onClick={() => setInputType("default")}
-                  className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all
-                    ${inputType === "default"
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  Default Input
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInputType("custom")}
-                  className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all
-                    ${inputType === "custom"
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  Custom Input
-                </button>
-              </div>
-            </div>
-
-            {/* ── DEFAULT INPUT VIEW (Matrix Sweep) ── */}
-            {inputType === "default" && (
-              <div className="space-y-4 border border-primary/10 rounded-xl p-5 bg-accent/20">
-                <div className="flex justify-end w-full pb-4">
+              {/* SEGMENTED TAB TOGGLE + Try Sample */}
+              <div className="flex items-center justify-between">
+                <div className="flex w-fit rounded-lg bg-accent/40 p-1 border border-primary/10">
+                  <button
+                    type="button"
+                    onClick={() => setInputType("default")}
+                    className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all
+                      ${inputType === "default"
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"}`}
+                  >
+                    Default Input
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInputType("custom")}
+                    className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all
+                      ${inputType === "custom"
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"}`}
+                  >
+                    Custom Input
+                  </button>
+                </div>
+                {inputType === "default" && (
                   <div className="flex shrink-0">
                     {soluteSmiles !== "" ? (
                       <button
@@ -1156,8 +1099,48 @@ export default function PredictionWizard() {
                       </button>
                     )}
                   </div>
-                </div>
+                )}
+                {inputType === "custom" && (
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleDownloadSampleCsv}
+                      className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-1.5 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download Sample
+                    </button>
+                    {isSampleLoaded || uploadedFile ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUploadedFile(null);
+                          setIsSampleLoaded(false);
+                          setPreviewRows([]);
+                          clearPredictionState();
+                          if (fileInputRef.current) fileInputRef.current.value = "";
+                        }}
+                        className="rounded-lg border border-destructive/20 bg-background px-4 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/5 transition-colors"
+                      >
+                        Clear Sample
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleTrySample}
+                        className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
+                      >
+                        Try Sample
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
 
+            {/* ── DEFAULT INPUT VIEW (Matrix Sweep) ── */}
+            {inputType === "default" && (
+              <div className="space-y-4 border border-primary/10 rounded-xl p-5 bg-accent/20">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-xs font-bold text-foreground">Solute SMILES <span className="text-destructive">*</span></label>
@@ -1183,7 +1166,7 @@ export default function PredictionWizard() {
 
                 <details className="group border border-border rounded-lg bg-background overflow-hidden">
                   <summary className="flex items-center justify-between cursor-pointer px-4 py-3 text-sm font-semibold text-foreground hover:bg-accent/50 transition-colors">
-                    View Predefined Solvent Pairs Matrix
+                    View Default Solvent-Antisolvent Pairs
                     <span className="transition-transform duration-200 group-open:rotate-180">
                       <ChevronDown className="h-4 w-4 text-muted-foreground" />
                     </span>
@@ -1209,222 +1192,46 @@ export default function PredictionWizard() {
 
             {/* ── CUSTOM INPUT VIEW ── */}
             {inputType === "custom" && (
-              <div className="space-y-4 border border-primary/10 rounded-xl p-5 bg-accent/20">
-
-
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex bg-background border border-border p-1 rounded-lg w-fit">
-                    <button
-                      type="button"
-                      onClick={() => setCustomInputMode("single")}
-                      className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-                        customInputMode === "single"
-                          ? "bg-primary text-primary-foreground shadow"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      Single Entry
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCustomInputMode("batch")}
-                      className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-                        customInputMode === "batch"
-                          ? "bg-primary text-primary-foreground shadow"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      Batch Upload
-                    </button>
-                  </div>
-
-                  {customInputMode === "single" && (
-                    <div className="flex shrink-0">
-                      {soluteSmiles !== "" || solvent1Smiles !== "" ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSoluteSmiles("");
-                            setSolvent1Smiles("");
-                            setSolvent2Smiles("");
-                            setComp1("");
-                            setTemperature("");
-                          }}
-                          className="rounded-lg border border-destructive/20 bg-background px-4 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/5 transition-colors"
-                        >
-                          Clear Input
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSoluteSmiles("Cc1ccc(cc1)S(=O)(=O)N");
-                            setSolvent1Smiles("CC(=O)OCC");
-                            setSolvent2Smiles("CCCCCCC");
-                            setComp1("0.6");
-                            setTemperature("310.0");
-                          }}
-                          className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
-                        >
-                          Try Sample
-                        </button>
-                      )}
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className={`group relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 text-center cursor-pointer transition-all
+                  ${uploadedFile || isSampleLoaded
+                    ? "border-primary/40 bg-primary/5"
+                    : "border-border hover:border-primary/40 hover:bg-primary/5"}`}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv"
+                  className="hidden"
+                  onChange={handleFileInputChange}
+                />
+                {uploadedFile || isSampleLoaded ? (
+                  <>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                      <CheckCircle2 className="h-5 w-5 text-primary" />
                     </div>
-                  )}
-                </div>
-
-                {customInputMode === "single" ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-foreground">Solute SMILES <span className="text-destructive">*</span></label>
-                      <input
-                        type="text"
-                        value={soluteSmiles}
-                        onChange={(e) => setSoluteSmiles(e.target.value)}
-                        placeholder="e.g. CC(=O)Nc1ccc(O)cc1"
-                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none transition-colors"
-                      />
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">
+                        {uploadedFile?.name ?? "input.csv"}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {previewRows.length} row{previewRows.length !== 1 ? "s" : ""} loaded · click to replace
+                      </p>
                     </div>
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-foreground">Solvent 1 SMILES <span className="text-destructive">*</span></label>
-                      <input
-                        list="solvent1-options"
-                        type="text"
-                        value={solvent1Smiles}
-                        onChange={(e) => setSolvent1Smiles(e.target.value)}
-                        placeholder="e.g. CCO"
-                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none transition-colors"
-                      />
-                      <datalist id="solvent1-options">
-                        <option value="CCO">Ethanol</option>
-                        <option value="CC(=O)OCC">Ethyl Acetate</option>
-                        <option value="CC(C)OC(=O)C">Isopropyl Acetate</option>
-                        <option value="CC(=O)C">Acetone</option>
-                        <option value="C1CCOC1">THF</option>
-                        <option value="CS(=O)C">DMSO</option>
-                      </datalist>
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-foreground">Solvent 2 SMILES</label>
-                      <input
-                        list="solvent2-options"
-                        type="text"
-                        value={solvent2Smiles}
-                        onChange={(e) => setSolvent2Smiles(e.target.value)}
-                        placeholder="e.g. O"
-                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none transition-colors"
-                      />
-                      <datalist id="solvent2-options">
-                        <option value="O">Water</option>
-                        <option value="CCCCCCC">Heptane</option>
-                        <option value="CCO">Ethanol</option>
-                      </datalist>
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-foreground">Solvent 1 Fraction <span className="font-normal text-muted-foreground">(0.0 to 1.0)</span></label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        max="1"
-                        value={comp1}
-                        onChange={(e) => setComp1(e.target.value)}
-                        placeholder="e.g. 0.5"
-                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none transition-colors"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-foreground">Temperature (K)</label>
-                      <input
-                        type="number"
-                        step="0.1"
-                        value={temperature}
-                        onChange={(e) => setTemperature(e.target.value)}
-                        placeholder="e.g. 298.15"
-                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none transition-colors"
-                      />
-                    </div>
-                  </div>
+                  </>
                 ) : (
-                  <div className="space-y-4 pt-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={handleDownloadSampleCsv}
-                        className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-1.5 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        Download Sample
-                      </button>
-
-                      {isSampleLoaded || uploadedFile ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setUploadedFile(null);
-                            setIsSampleLoaded(false);
-                            setPreviewRows([]);
-                            clearPredictionState();
-                            if (fileInputRef.current) fileInputRef.current.value = "";
-                          }}
-                          className="rounded-lg border border-destructive/20 bg-background px-4 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/5 transition-colors"
-                        >
-                          Clear Sample
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={handleTrySample}
-                          className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
-                        >
-                          Try Sample
-                        </button>
-                      )}
+                  <>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent border border-border group-hover:border-primary/30 transition-colors">
+                      <UploadCloud className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
                     </div>
-
-                    <div
-                      onClick={() => fileInputRef.current?.click()}
-                      className={`group relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 text-center cursor-pointer transition-all
-                        ${uploadedFile || isSampleLoaded
-                          ? "border-primary/40 bg-primary/5"
-                          : "border-border hover:border-primary/40 hover:bg-primary/5"}`}
-                    >
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".csv"
-                        className="hidden"
-                        onChange={handleFileInputChange}
-                      />
-                      {uploadedFile || isSampleLoaded ? (
-                        <>
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                            <CheckCircle2 className="h-5 w-5 text-primary" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-foreground">
-                              {uploadedFile?.name ?? "input.csv"}
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-0.5">
-                              {previewRows.length} row{previewRows.length !== 1 ? "s" : ""} loaded · click to replace
-                            </p>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent border border-border group-hover:border-primary/30 transition-colors">
-                            <UploadCloud className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-foreground">
-                              Click to upload or drag &amp; drop
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-0.5">CSV files only</p>
-                          </div>
-                        </>
-                      )}
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">
+                        Click to upload or drag &amp; drop
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">CSV files only</p>
                     </div>
-                  </div>
+                  </>
                 )}
               </div>
             )}
@@ -1437,8 +1244,6 @@ export default function PredictionWizard() {
               disabled={
                 inputType === "default"
                   ? soluteSmiles.trim() === ""
-                  : customInputMode === "single"
-                  ? (soluteSmiles.trim() === "" || solvent1Smiles.trim() === "")
                   : (!uploadedFile && !isSampleLoaded)
               }
               onClick={() => setStep(2)}
@@ -1799,7 +1604,7 @@ export default function PredictionWizard() {
               }}
               className="flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow hover:opacity-90 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              Predict
+              Rank
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
@@ -1819,9 +1624,9 @@ export default function PredictionWizard() {
   /* ── Step 3: AG-Grid Results ── */
   if (step === 3) {
     return (
-      <div className="flex h-full flex-col overflow-auto bg-accent/20">
+      <div className="flex h-full flex-col overflow-hidden bg-accent/20">
         <StepBar current={3} onStepClick={setStep} />
-        <div className="mx-auto w-full max-w-[1200px] px-6 py-4 space-y-3">
+        <div className="flex-1 min-h-0 mx-auto w-full px-6 py-4">
           <PredictionResultsLoader inputType={inputType} soluteSmiles={soluteSmiles} solvent1Smiles={solvent1Smiles} solvent2Smiles={solvent2Smiles} comp1={comp1} temperature={temperature} validatedRows={validatedRows} />
         </div>
       </div>

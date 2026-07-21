@@ -396,334 +396,43 @@ export function InputBar({
       }
     }
 
-    // Handle Unified mode - use handcrafted or transformer endpoint
+    // Handle Unified mode - CSV batch prediction
     if (activeTab === 'multiple' && selectedMethod === 'unified') {
-      if (!uploadedFile) {
-        setErrorMessage("Please upload a CSV file.");
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const formulationIds = await getFormulationIdsFromFile(uploadedFile);
-        const formData = new FormData();
-        formData.append('file', uploadedFile);
-        formData.append('input_type', 'unified');
-
-        // Route to correct endpoint based on model type
-        const endpoint = selectedModelType === 'transformer'
-          ? '/api/predict/transformer'
-          : '/api/predict/handcrafted';
-
-        const response = await fetch(endpoint, {
-          method: "POST",
-          body: formData,
-        });
-
-        const responseData = await response.json();
-
-        if (!response.ok) {
-          throw new Error(responseData.detail || "Prediction failed");
-        }
-
-        if (responseData.predictions && responseData.predictions.length > 0) {
-          const finalResults = attachFormulationIds(responseData.predictions, formulationIds);
-          setResults(finalResults);
-          // Auto-share CSV results
-          const csvText = await uploadedFile.text();
-          shareResults(finalResults, selectedMethod, selectedModelType, 'multiple', csvText);
-        } else {
-          setErrorMessage("No predictions returned. Please check your input file.");
-        }
-      } catch (error) {
-        if (error instanceof Error) {
-          setErrorMessage(error.message);
-        } else {
-          setErrorMessage("An unexpected error occurred.");
-        }
-      } finally {
-        setIsLoading(false);
-      }
+      setErrorMessage("CSV batch prediction is not supported. Please use the wizard for predictions.");
+      setIsLoading(false);
       return;
     }
 
-    // Handle Binary Single mode - scan mole fractions for the same pair
+    // Handle Binary Single mode
     if (activeTab === 'single' && selectedMethod === 'binary') {
-      if (!singleSMILES1 || !singleSMILES2) {
-        setErrorMessage("Please fill in both SMILES fields.");
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const scanRatios = buildMoleFractionScanValues();
-        const temp = parseFloat(singleTemp);
-        const csvContent = [
-          'SMILES_1,SMILES_2,ratio_1,ratio_2,temp_C',
-          ...scanRatios.map((ratio) => `"${singleSMILES1}","${singleSMILES2}",${ratio},${Number((1 - ratio).toFixed(10))},${temp}`),
-        ].join('\n');
-        const file = createCsvFile(csvContent, 'binary_mole_fraction_scan.csv');
-        const formulationIds = scanRatios.map((ratio) => `x1=${ratio.toFixed(1)}`);
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('input_type', 'binary');
-
-        const endpoint = selectedModelType === 'transformer'
-          ? '/api/predict/transformer'
-          : '/api/predict/handcrafted';
-
-        const response = await fetch(endpoint, {
-          method: "POST",
-          body: formData,
-        });
-
-        const responseData = await response.json();
-
-        if (!response.ok) {
-          throw new Error(responseData.detail || "Prediction failed");
-        }
-
-        if (responseData.predictions && responseData.predictions.length > 0) {
-          setResultChartXAxisMode("moleFraction");
-          setResults(attachFormulationIds(responseData.predictions, formulationIds));
-        } else {
-          setErrorMessage("No predictions returned. Please check your input.");
-        }
-      } catch (error) {
-        if (error instanceof Error) {
-          setErrorMessage(error.message);
-        } else {
-          setErrorMessage("An unexpected error occurred.");
-        }
-      } finally {
-        setIsLoading(false);
-      }
+      setErrorMessage("Binary mixture prediction is not supported. Please use the wizard for predictions.");
+      setIsLoading(false);
       return;
     }
 
     // Handle Binary Multiple mode
     if (activeTab === 'multiple' && selectedMethod === 'binary') {
-      if (!uploadedFile) {
-        setErrorMessage("Please upload a CSV file.");
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const formulationIds = await getFormulationIdsFromFile(uploadedFile);
-        const formData = new FormData();
-        formData.append('file', uploadedFile);
-
-        // Route to correct endpoint based on model type
-        const endpoint = selectedModelType === 'transformer'
-          ? '/api/predict/transformer'
-          : '/api/predict/handcrafted';
-
-        formData.append('input_type', 'binary');
-
-        const response = await fetch(endpoint, {
-          method: "POST",
-          body: formData,
-        });
-
-        const responseData = await response.json();
-
-        if (!response.ok) {
-          throw new Error(responseData.detail || "Prediction failed");
-        }
-
-        // Transform the response to match PredictionResult format
-        if (responseData.predictions && responseData.predictions.length > 0) {
-          const finalResults = attachFormulationIds(responseData.predictions, formulationIds);
-          setResults(finalResults);
-          // Auto-share CSV results
-          const csvText = await uploadedFile.text();
-          shareResults(finalResults, selectedMethod, selectedModelType, 'multiple', csvText);
-        } else {
-          setErrorMessage("No predictions returned. Please check your input file.");
-        }
-      } catch (error) {
-        if (error instanceof Error) {
-          setErrorMessage(error.message);
-        } else {
-          setErrorMessage("An unexpected error occurred.");
-        }
-      } finally {
-        setIsLoading(false);
-      }
+      setErrorMessage("Binary mixture prediction is not supported. Please use the wizard for predictions.");
+      setIsLoading(false);
       return;
     }
 
     // Handle Pure Single mode
     if (activeTab === 'single' && selectedMethod === 'pure') {
-      if (!singleSMILES1) {
-        setErrorMessage("Please fill in the SMILES field.");
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const csvContent = [
-          'SMILES_1,temp_C',
-          `"${singleSMILES1}",${singleTemp}`,
-        ].join('\n');
-        const file = createCsvFile(csvContent, 'pure_predict.csv');
-        const formulationIds = ['1'];
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('input_type', 'pure');
-
-        const endpoint = selectedModelType === 'transformer'
-          ? '/api/predict/transformer'
-          : '/api/predict/handcrafted';
-
-        const response = await fetch(endpoint, {
-          method: "POST",
-          body: formData,
-        });
-
-        const responseData = await response.json();
-
-        if (!response.ok) {
-          throw new Error(responseData.detail || "Prediction failed");
-        }
-
-        if (responseData.predictions && responseData.predictions.length > 0) {
-          setResults(attachFormulationIds(responseData.predictions, formulationIds));
-        } else {
-          setErrorMessage("No predictions returned. Please check your input.");
-        }
-      } catch (error) {
-        if (error instanceof Error) {
-          setErrorMessage(error.message);
-        } else {
-          setErrorMessage("An unexpected error occurred.");
-        }
-      } finally {
-        setIsLoading(false);
-      }
+      setErrorMessage("Pure component prediction is not supported. Please use the wizard for predictions.");
+      setIsLoading(false);
       return;
     }
 
-    // Handle Unified Single mode - dynamic components
+    // Handle Unified Single mode
     if (activeTab === 'single' && selectedMethod === 'unified') {
-      // Validate at least one SMILES is provided
-      const validComponents = unifiedComponents.filter(c => c.smiles.trim() !== '');
-      if (validComponents.length === 0) {
-        setErrorMessage("Please fill in at least one SMILES field.");
-        setIsLoading(false);
-        return;
-      }
-
-      // Validate mole fractions sum to 1 (allow ±0.001 floating-point tolerance)
-      const ratioSum = validComponents.reduce((sum, c) => sum + (parseFloat(c.ratio) || 0), 0);
-      if (Math.abs(ratioSum - 1.0) > 0.001) {
-        setErrorMessage(`Sum of mole fractions should be 1. Current sum: ${ratioSum.toFixed(4)}`);
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const headers = validComponents.map((_, i) => `SMILES_${i + 1}`);
-        headers.push('temp_C');
-        validComponents.forEach((_, i) => headers.push(`ratio_${i + 1}`));
-        const csvContent = [
-          headers.join(','),
-          (() => {
-            const values = validComponents.map(c => `"${c.smiles}"`);
-            values.push(String(singleTemp));
-            values.push(...validComponents.map(c => c.ratio));
-            return values.join(',');
-          })(),
-        ].join('\n');
-        const file = createCsvFile(csvContent, 'unified_predict.csv');
-        const formulationIds = ['1'];
-
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('input_type', 'unified');
-
-        // Route to correct endpoint based on model type
-        const endpoint = selectedModelType === 'transformer'
-          ? '/api/predict/transformer'
-          : '/api/predict/handcrafted';
-
-        const response = await fetch(endpoint, {
-          method: "POST",
-          body: formData,
-        });
-
-        const responseData = await response.json();
-
-        if (!response.ok) {
-          throw new Error(responseData.detail || "Prediction failed");
-        }
-
-        // Backend returns { predictions: [...] }
-        if (responseData.predictions && responseData.predictions.length > 0) {
-          setResults(attachFormulationIds(responseData.predictions, formulationIds));
-        } else {
-          setErrorMessage("No predictions returned. Please check your input.");
-        }
-      } catch (error) {
-        if (error instanceof Error) {
-          setErrorMessage(error.message);
-        } else {
-          setErrorMessage("An unexpected error occurred.");
-        }
-      } finally {
-        setIsLoading(false);
-      }
+      setErrorMessage("Unified mixture prediction is not supported. Please use the wizard for predictions.");
+      setIsLoading(false);
       return;
     }
     if (activeTab === 'multiple' && selectedMethod === 'pure') {
-      if (!uploadedFile) {
-        setErrorMessage("Please upload a CSV file.");
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const formulationIds = await getFormulationIdsFromFile(uploadedFile);
-        const formData = new FormData();
-        formData.append('file', uploadedFile);
-
-        // Route to correct endpoint based on model type
-        const endpoint = selectedModelType === 'transformer'
-          ? '/api/predict/transformer'
-          : '/api/predict/handcrafted';
-
-        formData.append('input_type', 'pure');
-
-        const response = await fetch(endpoint, {
-          method: "POST",
-          body: formData,
-        });
-
-        const responseData = await response.json();
-
-        if (!response.ok) {
-          throw new Error(responseData.detail || "Prediction failed");
-        }
-
-        if (responseData.predictions && responseData.predictions.length > 0) {
-          const finalResults = attachFormulationIds(responseData.predictions, formulationIds);
-          setResults(finalResults);
-          // Auto-share CSV results
-          const csvText = await uploadedFile.text();
-          shareResults(finalResults, selectedMethod, selectedModelType, 'multiple', csvText);
-        } else {
-          setErrorMessage("No predictions returned. Please check your input file.");
-        }
-      } catch (error) {
-        if (error instanceof Error) {
-          setErrorMessage(error.message);
-        } else {
-          setErrorMessage("An unexpected error occurred.");
-        }
-      } finally {
-        setIsLoading(false);
-      }
+      setErrorMessage("Pure component prediction is not supported. Please use the wizard for predictions.");
+      setIsLoading(false);
       return;
     }
 

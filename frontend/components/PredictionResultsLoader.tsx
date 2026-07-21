@@ -120,7 +120,7 @@ export function PredictionResultsLoader({
   }
 
   return (
-    <div className="bg-card border border-primary/10 rounded-xl p-6 shadow-sm">
+    <div className="flex flex-col h-full">
       <PredictionResultsGrid results={results} inputType={inputType} />
     </div>
   );

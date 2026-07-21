@@ -217,11 +217,159 @@
   }
 }
 
-/* AG Grid base overrides — minimal, safe for v35 legacy theme */
+/* AG Grid base overrides — pastel theme with clean column separation */
 .ag-theme-alpine {
   --ag-font-size: 13px;
   --ag-font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --ag-header-height: 48px;
+  --ag-header-height: 44px;
+
+  /* Pastel color scheme */
+  --ag-background-color: #ffffff;
+  --ag-foreground-color: #374151;
+  --ag-header-background-color: #f0f4f8;
+  --ag-header-foreground-color: #475569;
+  --ag-odd-row-background-color: #fafbfc;
+  --ag-row-hover-color: #f0f7ff;
+  --ag-selected-row-background-color: #e8f0fe;
+  --ag-border-color: #e8ecf1;
+  --ag-secondary-border-color: #eef1f5;
+  --ag-cell-horizontal-padding: 16px;
+
+  /* Softer column borders — vertical separators */
+  --ag-column-separator-color: #e8ecf1;
+
+  /* Filter input fixes */
+  --ag-input-focus-border-color: #93b4e8;
+}
+
+/* Remove hard vertical column lines, use subtle separators */
+.ag-theme-alpine .ag-header-cell {
+  border-right: 1px solid var(--ag-secondary-border-color) !important;
+}
+
+.ag-theme-alpine .ag-cell {
+  border-right: 1px solid var(--ag-secondary-border-color) !important;
+}
+
+/* Subtle row borders */
+.ag-theme-alpine .ag-row {
+  border-bottom: 1px solid #f0f3f7 !important;
+}
+
+.ag-theme-alpine .ag-row:nth-child(even) {
+  background-color: #fafbfc;
+}
+
+.ag-theme-alpine .ag-row:nth-child(odd) {
+  background-color: #ffffff;
+}
+
+/* Header styling — clean pastel look */
+.ag-theme-alpine .ag-header {
+  background-color: #f0f4f8 !important;
+  border-bottom: 1.5px solid #dce3ec !important;
+}
+
+.ag-theme-alpine .ag-header-cell {
+  background-color: #f0f4f8 !important;
+}
+
+.ag-theme-alpine .ag-header-cell-label {
+  gap: 6px;
+}
+
+/* Fix filter icon overlapping with filter text input */
+.ag-theme-alpine .ag-filter-toolpanel-body .ag-filter-toolpanel-instance .ag-filter-body-wrapper {
+  padding-top: 0;
+}
+
+.ag-theme-alpine .ag-filter {
+  padding: 8px;
+}
+
+.ag-theme-alpine .ag-filter-toolpanel .ag-filter-body-wrapper input[type="text"],
+.ag-theme-alpine .ag-filter-toolpanel .ag-filter-body-wrapper input[type="number"],
+.ag-theme-alpine .ag-filter-toolpanel .ag-filter-body-wrapper .ag-input-text-field-wrapper {
+  padding-right: 28px !important;
+  width: 100% !important;
+}
+
+/* Filter input — ensure no overlap with icon */
+.ag-theme-alpine .ag-floating-filter-body .ag-input-wrapper {
+  position: relative;
+}
+
+.ag-theme-alpine .ag-floating-filter-body .ag-input-wrapper input {
+  padding-right: 24px !important;
+}
+
+.ag-theme-alpine .ag-floating-filter-button {
+  padding: 0 2px !important;
+}
+
+/* Number filter input in column header popup — hide spinner, prevent overlap */
+.ag-theme-alpine .ag-number-field-input-wrapper {
+  position: relative;
+}
+
+.ag-theme-alpine .ag-number-field-input-wrapper input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  padding-right: 8px !important;
+}
+
+.ag-theme-alpine .ag-number-field-input-wrapper input[type="number"]::-webkit-inner-spin-button,
+.ag-theme-alpine .ag-number-field-input-wrapper input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Pagination — compact pastel look */
+.ag-theme-alpine .ag-paging-panel {
+  border-top: 1px solid #e8ecf1;
+  background-color: #fafbfc;
+  padding: 4px 10px;
+  gap: 6px;
+}
+
+.ag-theme-alpine .ag-paging-panel .ag-paging-description,
+.ag-theme-alpine .ag-paging-panel .ag-paging-page-summary-panel {
+  color: #94a3b8;
+  font-size: 10px;
+  margin: 0;
+}
+
+.ag-theme-alpine .ag-paging-panel .ag-paging-button {
+  color: #64748b;
+  font-size: 10px;
+  padding: 0 4px;
+  margin: 0;
+}
+
+/* Sort icons — softer colors */
+.ag-theme-alpine .ag-sort-ascending-icon,
+.ag-theme-alpine .ag-sort-descending-icon,
+.ag-theme-alpine .ag-sort-unsorted-icon {
+  color: #94a3b8;
+}
+
+/* Row hover */
+.ag-theme-alpine .ag-row:hover {
+  background-color: #f0f7ff !important;
+}
+
+/* Selected row */
+.ag-theme-alpine .ag-row-selected {
+  background-color: #e8f0fe !important;
+}
+
+/* Alternating row subtle tint for light theme */
+.ag-theme-alpine .ag-row-even {
+  background-color: #ffffff;
+}
+
+.ag-theme-alpine .ag-row-odd {
+  background-color: #f8fafc;
 }
 
 .dark .ag-theme-alpine {

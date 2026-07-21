@@ -42,7 +42,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
         results: {
             success: svg !== null,
-            svg: svg
+            svg: svg,
+            image_base64: svg
         }
     });
   } catch (error) {

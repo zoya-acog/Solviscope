@@ -3,9 +3,9 @@ import LandingPage from "@/components/LandingPage";
 import Link from "next/link";
 
 export const metadata = {
-  title: "SolviScope | Solvent Prediction Platform",
+  title: "SolviScope-Mixtures | Solvent-Antisolvent Ranking Platform",
   description:
-    "AI-powered prediction platform for solvent formulations. Predict properties using state-of-the-art machine learning models.",
+    "Rank-order solvent and solvent-antisolvent pairs for organic compounds using mixture-aware machine learning.",
 };
 
 export default function Home() {

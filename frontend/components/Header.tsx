@@ -48,7 +48,7 @@ export default function Header({ alwaysVisible = false }: { alwaysVisible?: bool
         </Link>
         <span className="text-muted-foreground/30 text-xl font-light select-none" aria-hidden="true">|</span>
         <Link href="/" className="hover:opacity-80 transition-opacity">
-          <h1 className="text-lg font-medium tracking-tight text-foreground md:text-[1.35rem]">SolviScope</h1>
+          <h1 className="text-lg font-medium tracking-tight text-foreground md:text-[1.35rem]">SolviScope-Mixtures</h1>
         </Link>
       </div>
       <div className="flex items-center gap-4 pr-3 md:pr-6">

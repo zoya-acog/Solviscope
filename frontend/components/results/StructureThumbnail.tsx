@@ -70,11 +70,18 @@ export function StructureThumbnail({
       className={cn(baseClassName, "cursor-pointer transition-transform hover:scale-[1.02]")}
       onClick={onClick}
     >
-      <img
-        src={`data:image/png;base64,${imageData}`}
-        alt="Structure"
-        className="max-h-full max-w-full object-contain"
-      />
+      {imageData && imageData.startsWith("<") ? (
+        <div
+          className="max-h-full max-w-full [&>svg]:max-h-full [&>svg]:max-w-full"
+          dangerouslySetInnerHTML={{ __html: imageData }}
+        />
+      ) : (
+        <img
+          src={`data:image/png;base64,${imageData}`}
+          alt="Structure"
+          className="max-h-full max-w-full object-contain"
+        />
+      )}
     </button>
   )
 }

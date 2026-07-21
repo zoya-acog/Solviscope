@@ -270,11 +270,9 @@ export const ResultsTable = forwardRef<{ downloadPlot: () => void }, ResultsTabl
       })
     }, [])
 
-    const handleViewCounterfactuals = useCallback((smiles: string, tempC: number) => {
-      const modelTypeParam = modelType ? `&model=${modelType}` : ""
-      const url = `/counterfactuals?smiles=${encodeURIComponent(smiles)}&temp=${tempC}${modelTypeParam}`
-      window.open(url, "_blank")
-    }, [modelType])
+    const handleViewCounterfactuals = useCallback((_smiles: string, _tempC: number) => {
+      // Counterfactuals not available in this deployment
+    }, [])
 
     const handleViewStructure = useCallback((smiles: string) => {
       setSelectedSmiles(smiles)
