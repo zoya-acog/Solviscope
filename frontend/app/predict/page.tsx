@@ -5,8 +5,8 @@ import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 
 export const metadata = {
-  title: "SolviScope-Mixtures | Solvent-Antisolvent Ranking Tool",
-  description: "Rank-order solvent and solvent-antisolvent pairs for organic compounds.",
+  title: "SolviScope-Mixtures | Binary Solvent System Ranking Tool",
+  description: "Rank-order binary solvent systems for organic compounds.",
 };
 
 export default function PredictPage() {

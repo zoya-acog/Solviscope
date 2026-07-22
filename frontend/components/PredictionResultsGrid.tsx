@@ -66,6 +66,7 @@ function RankHeaderComponent() {
 // ─── Structure cell renderer ─────────────────────────────────────────────────
 function StructureCellRenderer(params: any) {
   const smiles = params.value;
+  const onOpenModal = params.onOpenModal;
   const [svgData, setSvgData] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -91,7 +92,13 @@ function StructureCellRenderer(params: any) {
   if (!smiles) return <span className="text-muted-foreground">-</span>;
 
   return (
-    <div className="w-14 h-14 bg-white border border-border rounded-lg overflow-hidden flex items-center justify-center p-0.5">
+    <div
+      className="w-14 h-14 bg-white border border-border rounded-lg overflow-hidden flex items-center justify-center p-0.5 cursor-pointer hover:border-primary/50 hover:shadow-sm transition-all"
+      onClick={() => onOpenModal?.(smiles)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onOpenModal?.(smiles); }}
+    >
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
       ) : svgData ? (
@@ -156,6 +163,7 @@ export function PredictionResultsGrid({
         headerName: "Structure",
         width: 80,
         cellRenderer: StructureCellRenderer,
+        cellRendererParams: { onOpenModal: setModalSmiles },
         sortable: false,
         filter: false,
         resizable: false,
@@ -173,6 +181,7 @@ export function PredictionResultsGrid({
         headerName: "Structure",
         width: 80,
         cellRenderer: StructureCellRenderer,
+        cellRendererParams: { onOpenModal: setModalSmiles },
         sortable: false,
         filter: false,
         resizable: false,
@@ -209,14 +218,7 @@ export function PredictionResultsGrid({
         comparator: (a, b) => (a ?? 0) - (b ?? 0),
         sort: "asc" as const,
       },
-      {
-        field: "predicted_score",
-        headerName: "Score",
-        width: 110,
-        valueFormatter: (p) => p.value != null ? Number(p.value).toFixed(4) : "-",
-        cellClass: "text-center",
-        comparator: (a, b) => (a ?? 0) - (b ?? 0),
-      },
+
     ];
     return cols;
   }, []);
@@ -259,7 +261,7 @@ export function PredictionResultsGrid({
       { header: "Fraction 1", key: "comp_1", width: 12 },
       { header: "Fraction 2", key: "comp_2", width: 12 },
       { header: "Temp (K)", key: "temperature", width: 12 },
-      { header: "Score", key: "predicted_score", width: 14 },
+
     ];
 
     // Style header row

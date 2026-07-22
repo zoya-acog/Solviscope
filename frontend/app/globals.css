@@ -389,7 +389,6 @@
 
 .dark .ag-theme-alpine .ag-root-wrapper,
 .dark .ag-theme-alpine .ag-root,
-.dark .ag-theme-alpine .ag-header,
 .dark .ag-theme-alpine .ag-body-viewport,
 .dark .ag-theme-alpine .ag-center-cols-viewport,
 .dark .ag-theme-alpine .ag-paging-panel,
@@ -402,8 +401,8 @@
 .dark .ag-theme-alpine .ag-header,
 .dark .ag-theme-alpine .ag-header-cell,
 .dark .ag-theme-alpine .ag-header-group-cell {
-  background-color: var(--muted);
-  color: var(--foreground);
+  background-color: var(--muted) !important;
+  color: var(--foreground) !important;
 }
 
 .dark .ag-theme-alpine .ag-paging-panel,

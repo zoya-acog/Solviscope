@@ -22,7 +22,7 @@ const SOLVENT_PAIRS = [
 const STEPS = [
   { id: 1, label: "Input Data", sub: "Upload your compound" },
   { id: 2, label: "Validate", sub: "Review and validate input" },
-  { id: 3, label: "Rank", sub: "Explore ranked solvent pairs" },
+  { id: 3, label: "Rank", sub: "Explore ranked binary solvent systems" },
 ];
 
 /* ── Mixture options ── */
@@ -1052,7 +1052,7 @@ export default function PredictionWizard() {
             <div className="flex flex-col gap-3">
               <div>
                 <h2 className="text-lg font-bold text-foreground">Compound Input</h2>
-                <p className="text-xs text-muted-foreground mt-1">Enter your compound to rank solvent-antisolvent pairs.</p>
+                <p className="text-xs text-muted-foreground mt-1">Enter your compound to predict the rank binary solvent systems.</p>
               </div>
 
               {/* SEGMENTED TAB TOGGLE + Try Sample */}
@@ -1076,7 +1076,7 @@ export default function PredictionWizard() {
                         ? "bg-primary text-primary-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground"}`}
                   >
-                    Custom Input
+                    Input CSV
                   </button>
                 </div>
                 {inputType === "default" && (

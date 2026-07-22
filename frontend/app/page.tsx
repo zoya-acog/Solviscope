@@ -3,9 +3,9 @@ import LandingPage from "@/components/LandingPage";
 import Link from "next/link";
 
 export const metadata = {
-  title: "SolviScope-Mixtures | Solvent-Antisolvent Ranking Platform",
+  title: "SolviScope-Mixtures | Binary Solvent System Ranking Platform",
   description:
-    "Rank-order solvent and solvent-antisolvent pairs for organic compounds using mixture-aware machine learning.",
+    "Rank-order binary solvent systems for organic compounds using mixture-aware machine learning.",
 };
 
 export default function Home() {

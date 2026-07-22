@@ -66,7 +66,7 @@ const steps = [
     id: 3,
     Icon: IconPredict,
     title: "Rank",
-    desc: "Our model rank-orders solvent and antisolvent candidates for your compound across mixture compositions.",
+    desc: "Our model rank-orders binary solvent system candidates for your compound across mixture compositions.",
   },
 ];
 
@@ -85,12 +85,12 @@ export default function LandingPage() {
           SOLVISCOPE-MIXTURES
         </h1>
         <p className="mb-4 text-lg font-semibold text-muted-foreground">
-          Solvent-Antisolvent Ranking Platform
+          Binary Solvent System Ranking Platform
         </p>
 
         {/* Info Text */}
         <p className="max-w-3xl text-sm text-muted-foreground leading-relaxed">
-          SolviScope-Mixtures rank-orders solvent and solvent-antisolvent pairs for organic compounds using a mixture-aware machine learning model. Designed to help researchers prioritize which systems to test — reducing experimental workload and accelerating the path to the right solvent system.
+          SolviScope-Mixtures rank-orders binary solvent systems for organic compounds using a mixture-aware machine learning model. Designed to help researchers prioritize which systems to test — reducing experimental workload and accelerating the path to the right binary system for purification, crystallization, and formulation.
         </p>
 
         {/* CTA button */}

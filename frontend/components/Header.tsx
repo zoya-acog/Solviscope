@@ -54,9 +54,7 @@ export default function Header({ alwaysVisible = false }: { alwaysVisible?: bool
       <div className="flex items-center gap-4 pr-3 md:pr-6">
         <ThemeToggle />
         <Link 
-          href="/project_summary.pdf" 
-          target="_blank" 
-          rel="noopener noreferrer"
+          href="#"
         >
           <Button variant="outline" size="sm" className="font-semibold border-border hover:bg-muted transition-colors">
             About
