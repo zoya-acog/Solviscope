@@ -23,9 +23,11 @@ export async function POST(request: NextRequest) {
     const splitCsv = (line: string) => line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(s => s.replace(/(^"|"$)/g, ''));
     
     const headers = splitCsv(lines[0]);
-    const idxS0 = headers.findIndex(h => h === 'SMILES_0');
-    const idxS1 = headers.findIndex(h => h === 'SMILES_1');
-    const idxS2 = headers.findIndex(h => h === 'SMILES_2');
+    const findHeader = (...candidates: string[]) =>
+      headers.findIndex(h => candidates.some(c => h.toLowerCase() === c.toLowerCase()));
+    const idxS0 = findHeader('SMILES_0', 'Solute_SMILES');
+    const idxS1 = findHeader('SMILES_1', 'Solvent1_SMILES');
+    const idxS2 = findHeader('SMILES_2', 'Solvent2_SMILES');
     const idxC1 = headers.findIndex(h => h === 'comp_1');
     const idxTemp = headers.findIndex(h => h.includes('Temperature'));
 

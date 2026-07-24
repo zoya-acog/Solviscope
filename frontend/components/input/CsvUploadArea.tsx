@@ -33,9 +33,9 @@ export function CsvUploadArea({
         <div className="group relative inline-block">
           <Info className="w-3.5 h-3.5 text-muted-foreground cursor-help" />
           <div className="fixed hidden group-hover:block bg-popover text-popover-foreground text-xs rounded p-3 w-72 shadow-xl z-[9999] translate-x-6 -translate-y-1">
-            CSV file for inference. Mandatory columns: temp_C, SMILES_1 (all), 
-            SMILES_2 (binary/unified), SMILES_3, etc. (unified). 
-            Mole fractions (ratio_1/2/etc.) auto-filled if missing.
+            CSV file for inference. Required columns: Solute_SMILES, Solvent1_SMILES, Solvent2_SMILES, 
+            comp_1, comp_2, &quot;Temperature, K&quot;, Solute_name, Solvent1, Solvent2, EXP_solubility_mg_mL.
+            Also accepts legacy column names (SMILES_0, SMILES_1, SMILES_2).
           </div>
         </div>
       </div>

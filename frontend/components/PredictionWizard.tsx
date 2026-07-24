@@ -365,10 +365,12 @@ export default function PredictionWizard() {
     if (lines.length < 2) return [];
 
     const headers = parseCsvLine(lines[0]);
-    // The new format: SMILES_0,SMILES_1,SMILES_2,comp_1,comp_2,solute_comp,"Temperature, K",Solute_name,Solvent1,Solvent2,EXP_solubility_mg_mL
-    const sm0Idx = headers.findIndex((h) => h.toLowerCase() === "smiles_0");
-    const sm1Idx = headers.findIndex((h) => h.toLowerCase() === "smiles_1");
-    const sm2Idx = headers.findIndex((h) => h.toLowerCase() === "smiles_2");
+    // Accepts both old (SMILES_0/SMILES_1/SMILES_2) and new (Solute_SMILES/Solvent1_SMILES/Solvent2_SMILES) column names
+    const findHeader = (...candidates: string[]) =>
+      headers.findIndex((h) => candidates.some((c) => h.toLowerCase() === c));
+    const sm0Idx = findHeader("smiles_0", "solute_smiles");
+    const sm1Idx = findHeader("smiles_1", "solvent1_smiles");
+    const sm2Idx = findHeader("smiles_2", "solvent2_smiles");
     
     const comp1Idx = headers.findIndex((h) => h.toLowerCase() === "comp_1");
     const comp2Idx = headers.findIndex((h) => h.toLowerCase() === "comp_2");
