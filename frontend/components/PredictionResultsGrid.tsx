@@ -121,7 +121,7 @@ export function PredictionResultsGrid({
   const gridApiRef = useRef<GridApi | null>(null);
   const [modalSmiles, setModalSmiles] = useState<string | null>(null);
 
-  const isSweep = inputType === "default" && results.length > 1;
+  const isSweep = (inputType === "default" || inputType === "custom") && results.length > 1;
 
   // ── Summary Stats ────────────────────────────────────────────────────────
   const stats = useMemo(() => {

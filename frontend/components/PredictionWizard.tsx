@@ -4,10 +4,22 @@ import { useState, useRef, useEffect, memo, useCallback, Suspense } from "react"
 import { useSearchParams } from "next/navigation";
 import { ChevronRight, ChevronLeft, ChevronDown, CheckCircle2, UploadCloud, Info, Plus, Minus, Loader2, Copy, Check, Download } from "lucide-react";
 import { PredictionResultsLoader } from "./PredictionResultsLoader";
+import { MultiSelectDropdown } from "./MultiSelectDropdown";
 import type { PredictionResult } from "./ResultsTable";
 import StructureModal from "./StructureModal";
 
 /* ── Solvent Pairs ── */
+const SOLVENTS = [
+  { id: "water", label: "Water", smiles: "O" },
+  { id: "ethanol", label: "Ethanol", smiles: "CCO" },
+  { id: "ethyl_acetate", label: "Ethyl Acetate", smiles: "CC(=O)OCC" },
+  { id: "heptane", label: "Heptane", smiles: "CCCCCCC" },
+  { id: "isopropyl_acetate", label: "Isopropyl Acetate", smiles: "CC(C)OC(=O)C" },
+  { id: "acetone", label: "Acetone", smiles: "CC(=O)C" },
+  { id: "thf", label: "THF", smiles: "C1CCOC1" },
+  { id: "dmso", label: "DMSO", smiles: "CS(=O)C" },
+];
+
 const SOLVENT_PAIRS = [
   { id: "ethanol_water", label: "Ethanol / Water", s1: "CCO", s2: "O" },
   { id: "ethyl_acetate_heptane", label: "Ethyl Acetate / Heptane", s1: "CC(=O)OCC", s2: "CCCCCCC" },
@@ -226,15 +238,15 @@ export default function PredictionWizard() {
   const [method, setMethod] = useState("pure");
   const [modelType, setModelType] = useState("transformer");
 
-    // Input mode (Default or Custom or Batch)
-  const [inputType, setInputType] = useState<"default" | "custom" | "single">("default");
+    // Input mode (Default or CSV or Custom or Batch)
+  const [inputType, setInputType] = useState<"default" | "csv" | "custom" | "single">("default");
 
   // Custom Input State
   const [soluteSmiles, setSoluteSmiles] = useState("");
   const [soluteName, setSoluteName] = useState("");
   const [solventPairId, setSolventPairId] = useState("ethyl_acetate_heptane");
-  const [solvent1Smiles, setSolvent1Smiles] = useState("");
-  const [solvent2Smiles, setSolvent2Smiles] = useState("");
+  const [solvent1Smiles, setSolvent1Smiles] = useState<string[]>([]);
+  const [solvent2Smiles, setSolvent2Smiles] = useState<string[]>([]);
   const [comp1, setComp1] = useState("");
   const [temperature, setTemperature] = useState("");
 
@@ -467,7 +479,7 @@ export default function PredictionWizard() {
 
     let rowsToValidate: ValidatedRow[] = [];
     
-    if (inputType === "custom") {
+    if (inputType === "csv") {
       rowsToValidate = previewRows.map((r) => ({
         formulationId: r.formulationId,
         mixtureId: r.mixtureId,
@@ -477,6 +489,31 @@ export default function PredictionWizard() {
         ratios: r.ratios,
         validity: "Validating" as const,
       }));
+    } else if (inputType === "custom") {
+      const FRACTION_PAIRS = [
+        ["0.2", "0.8"],
+        ["0.4", "0.6"],
+        ["0.6", "0.4"],
+        ["0.8", "0.2"],
+      ];
+      const rows = [];
+      let counter = 1;
+      for (const s1 of solvent1Smiles) {
+        for (const s2 of solvent2Smiles) {
+          if (s1 && s2) {
+            for (const [c1, c2] of FRACTION_PAIRS) {
+              rows.push({
+                formulationId: `Custom-${String(counter++).padStart(2, '0')}`,
+                smilesList: [soluteSmiles, s1, s2],
+                temp_C: temperature || "298.15",
+                ratios: ["1.0", c1, c2],
+                validity: "Validating" as const,
+              });
+            }
+          }
+        }
+      }
+      rowsToValidate = rows;
     } else {
       // Default Matrix Sweep Mode
       rowsToValidate = [{
@@ -1070,13 +1107,23 @@ export default function PredictionWizard() {
                   </button>
                   <button
                     type="button"
+                    onClick={() => setInputType("csv")}
+                    className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all
+                      ${inputType === "csv"
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"}`}
+                  >
+                    Input CSV
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setInputType("custom")}
                     className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all
                       ${inputType === "custom"
                         ? "bg-primary text-primary-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground"}`}
                   >
-                    Input CSV
+                    Custom Input
                   </button>
                 </div>
                 {inputType === "default" && (
@@ -1100,7 +1147,7 @@ export default function PredictionWizard() {
                     )}
                   </div>
                 )}
-                {inputType === "custom" && (
+                {inputType === "csv" && (
                   <div className="flex shrink-0 items-center gap-2">
                     <button
                       type="button"
@@ -1128,6 +1175,41 @@ export default function PredictionWizard() {
                       <button
                         type="button"
                         onClick={handleTrySample}
+                        className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
+                      >
+                        Try Sample
+                      </button>
+                    )}
+                  </div>
+                )}
+                {inputType === "custom" && (
+                  <div className="flex shrink-0">
+                    {soluteSmiles !== "" || solvent1Smiles.length > 0 || solvent2Smiles.length > 0 || temperature !== "" ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSoluteSmiles("");
+                          setSoluteName("");
+                          setSolvent1Smiles([]);
+                          setSolvent2Smiles([]);
+                          setComp1("");
+                          setTemperature("");
+                        }}
+                        className="rounded-lg border border-destructive/20 bg-background px-4 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/5 transition-colors"
+                      >
+                        Clear Input
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSoluteSmiles("Cc1ccc(cc1)S(=O)(=O)N");
+                          setSoluteName("Sample Compound");
+                          setSolvent1Smiles(["CC(=O)OCC"]);
+                          setSolvent2Smiles(["CCCCCCC"]);
+                          setComp1("0.6");
+                          setTemperature("310.0");
+                        }}
                         className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
                       >
                         Try Sample
@@ -1190,8 +1272,8 @@ export default function PredictionWizard() {
               </div>
             )}
 
-            {/* ── CUSTOM INPUT VIEW ── */}
-            {inputType === "custom" && (
+            {/* ── CSV INPUT VIEW ── */}
+            {inputType === "csv" && (
               <div
                 onClick={() => fileInputRef.current?.click()}
                 className={`group relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 text-center cursor-pointer transition-all
@@ -1235,6 +1317,69 @@ export default function PredictionWizard() {
                 )}
               </div>
             )}
+
+            {/* ── CUSTOM (MANUAL) INPUT VIEW ── */}
+            {inputType === "custom" && (
+              <div className="space-y-4 border border-primary/10 rounded-xl p-5 bg-accent/20">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-foreground">Solute SMILES <span className="text-destructive">*</span></label>
+                    <input
+                      type="text"
+                      value={soluteSmiles}
+                      onChange={(e) => setSoluteSmiles(e.target.value)}
+                      placeholder="e.g. CC(=O)Nc1ccc(O)cc1"
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none transition-colors"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-foreground">Solute Name <span className="font-normal text-muted-foreground">(Optional)</span></label>
+                    <input
+                      type="text"
+                      value={soluteName}
+                      onChange={(e) => setSoluteName(e.target.value)}
+                      placeholder="e.g. Paracetamol"
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-foreground">Solvent 1 <span className="text-muted-foreground font-normal">(Multi-select)</span> <span className="text-destructive">*</span></label>
+                    <MultiSelectDropdown
+                      options={SOLVENTS.map(s => ({ label: s.label, value: s.smiles }))}
+                      selectedValues={solvent1Smiles}
+                      onChange={setSolvent1Smiles}
+                      placeholder="Select Solvent 1..."
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-foreground">Solvent 2 <span className="text-muted-foreground font-normal">(Multi-select)</span> <span className="text-destructive">*</span></label>
+                    <MultiSelectDropdown
+                      options={SOLVENTS.map(s => ({ label: s.label, value: s.smiles }))}
+                      selectedValues={solvent2Smiles}
+                      onChange={setSolvent2Smiles}
+                      placeholder="Select Solvent 2..."
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-foreground">Temperature (K) <span className="text-destructive">*</span></label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={temperature}
+                      onChange={(e) => setTemperature(e.target.value)}
+                      placeholder="e.g. 298.15"
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Footer Wizard Controls */}
@@ -1244,7 +1389,9 @@ export default function PredictionWizard() {
               disabled={
                 inputType === "default"
                   ? soluteSmiles.trim() === ""
-                  : (!uploadedFile && !isSampleLoaded)
+                  : inputType === "csv"
+                    ? (!uploadedFile && !isSampleLoaded)
+                    : (soluteSmiles.trim() === "" || solvent1Smiles.length === 0 || solvent2Smiles.length === 0 || temperature.trim() === "")
               }
               onClick={() => setStep(2)}
               className="flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow hover:opacity-90 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"

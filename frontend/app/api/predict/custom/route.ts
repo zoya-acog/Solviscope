@@ -17,8 +17,18 @@ export async function POST(request: NextRequest) {
     const responseData = await response.json();
 
     if (!response.ok) {
+      let errorMessage = responseData.error || 'Failed to execute custom prediction';
+      if (responseData.detail) {
+        if (Array.isArray(responseData.detail)) {
+          errorMessage = responseData.detail.map((d: any) => `${d.loc?.join('.')}: ${d.msg}`).join(', ');
+        } else if (typeof responseData.detail === 'string') {
+          errorMessage = responseData.detail;
+        } else {
+          errorMessage = JSON.stringify(responseData.detail);
+        }
+      }
       return NextResponse.json(
-        { error: responseData.detail || responseData.error || 'Failed to execute custom prediction' },
+        { error: errorMessage },
         { status: response.status }
       );
     }

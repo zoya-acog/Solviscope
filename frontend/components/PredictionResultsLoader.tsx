@@ -15,8 +15,8 @@ interface ValidatedRow {
 interface Props {
   inputType: string;
   soluteSmiles: string;
-  solvent1Smiles: string;
-  solvent2Smiles: string;
+  solvent1Smiles: string[];
+  solvent2Smiles: string[];
   comp1: string;
   temperature: string;
   validatedRows?: ValidatedRow[];
@@ -47,46 +47,45 @@ export function PredictionResultsLoader({
           if (!response.ok) throw new Error(data.error || 'Failed to fetch predictions');
           if (isMounted) setResults(data.predictions || []);
 
-        } else {
-          // Custom mode: send each validated CSV row to /api/predict/custom
-          const validRows = validatedRows.filter(r => r.validity === 'Valid');
+          } else {
+            // CSV/Custom mode: send each validated CSV row to /api/predict/custom
+            const validRows = validatedRows.filter(r => r.validity === 'Valid');
 
-          if (validRows.length === 0) {
-            throw new Error('No valid rows to predict. Please go back and check your input.');
+            if (validRows.length === 0) {
+              throw new Error('No valid rows to predict. Please go back and check your input.');
+            }
+
+            const allResults: PredictionResult[] = [];
+
+            for (const row of validRows) {
+              // smilesList = [solute, solvent1, solvent2], ratios = [solute_frac, comp1, comp2]
+              const [sol, sv1, sv2] = row.smilesList;
+              const [, c1, c2] = row.ratios;
+
+              const payload: any = {
+                solute_smiles: sol,
+                solvent1_smiles: sv1,
+                solvent2_smiles: sv2,
+                comp_1: parseFloat(c1 ?? '0'),
+                comp_2: parseFloat(c2 ?? '0'),
+                temperature: parseFloat(row.temp_C) || 298.15,
+              };
+
+              const response = await fetch('/api/predict/custom', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+              });
+
+              const data = await response.json();
+              if (!response.ok) throw new Error(data.error || `Row ${row.formulationId}: prediction failed`);
+
+              // /api/predict/custom returns { predictions: [responseData] }
+              const rowPredictions: PredictionResult[] = data.predictions || [];
+              allResults.push(...rowPredictions);
+            }
+            if (isMounted) setResults(allResults);
           }
-
-          const allResults: PredictionResult[] = [];
-
-          for (const row of validRows) {
-            // smilesList = [solute, solvent1, solvent2], ratios = [solute_frac, comp1, comp2]
-            const [sol, sv1, sv2] = row.smilesList;
-            const [, c1, c2] = row.ratios;
-
-            const payload = {
-              solute_smiles: sol,
-              solvent1_smiles: sv1,
-              solvent2_smiles: sv2,
-              comp_1: parseFloat(c1 ?? '0'),
-              comp_2: parseFloat(c2 ?? '0'),
-              temperature: parseFloat(row.temp_C) || 298.15,
-            };
-
-            const response = await fetch('/api/predict/custom', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-            });
-
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || `Row ${row.formulationId}: prediction failed`);
-
-            // /api/predict/custom returns { predictions: [responseData] }
-            const rowPredictions: PredictionResult[] = data.predictions || [];
-            allResults.push(...rowPredictions);
-          }
-
-          if (isMounted) setResults(allResults);
-        }
       } catch (err) {
         if (isMounted) {
           setError(err instanceof Error ? err.message : 'An error occurred');
