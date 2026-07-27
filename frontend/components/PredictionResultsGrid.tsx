@@ -122,6 +122,7 @@ export function PredictionResultsGrid({
   const [modalSmiles, setModalSmiles] = useState<string | null>(null);
 
   const isSweep = (inputType === "default" || inputType === "custom") && results.length > 1;
+  const isPureMode = results.length > 0 && results.every(r => r.solvent2_name === "None" || !r.solvent2_smiles);
 
   // ── Summary Stats ────────────────────────────────────────────────────────
   const stats = useMemo(() => {
@@ -153,7 +154,7 @@ export function PredictionResultsGrid({
     const cols: ColDef[] = [
       {
         field: "solvent1_name",
-        headerName: "Solvent 1",
+        headerName: "Solvent",
         flex: 1,
         minWidth: 130,
         cellClass: "font-medium text-foreground",
@@ -169,59 +170,71 @@ export function PredictionResultsGrid({
         resizable: false,
         cellClass: "text-center",
       },
-      {
-        field: "solvent2_name",
-        headerName: "Solvent 2",
-        flex: 1,
-        minWidth: 130,
-        cellClass: "font-medium text-foreground",
-      },
-      {
-        field: "solvent2_smiles",
-        headerName: "Structure",
-        width: 80,
-        cellRenderer: StructureCellRenderer,
-        cellRendererParams: { onOpenModal: setModalSmiles },
-        sortable: false,
-        filter: false,
-        resizable: false,
-        cellClass: "text-center",
-      },
-      {
-        field: "comp_1",
-        headerName: "Fraction 1",
-        width: 110,
-        valueFormatter: (p) => p.value?.toFixed(2),
-        cellClass: "text-center",
-      },
-      {
-        field: "comp_2",
-        headerName: "Fraction 2",
-        width: 110,
-        valueFormatter: (p) => p.value?.toFixed(2),
-        cellClass: "text-center",
-      },
+      ...(isPureMode ? [] : [
+        {
+          field: "solvent2_name",
+          headerName: "Solvent 2",
+          flex: 1,
+          minWidth: 130,
+          cellClass: "font-medium text-foreground",
+        },
+        {
+          field: "solvent2_smiles",
+          headerName: "Structure",
+          width: 80,
+          cellRenderer: StructureCellRenderer,
+          cellRendererParams: { onOpenModal: setModalSmiles },
+          sortable: false,
+          filter: false,
+          resizable: false,
+          cellClass: "text-center",
+        },
+        {
+          field: "comp_1",
+          headerName: "Fraction 1",
+          width: 110,
+          valueFormatter: (p: any) => p.value?.toFixed(2),
+          cellClass: "text-center",
+        },
+        {
+          field: "comp_2",
+          headerName: "Fraction 2",
+          width: 110,
+          valueFormatter: (p: any) => p.value?.toFixed(2),
+          cellClass: "text-center",
+        }
+      ]),
       {
         field: "temperature",
         headerName: "Temp (K)",
         width: 100,
-        valueFormatter: (p) => p.value?.toFixed(1),
+        valueFormatter: (p: any) => p.value?.toFixed(1),
         cellClass: "text-center",
       },
-      {
-        field: "__rank",
-        headerName: "Rank",
-        width: 120,
-        cellRenderer: RankCellRenderer,
-        headerComponent: RankHeaderComponent,
-        cellClass: "text-center",
-        comparator: (a, b) => (a ?? 0) - (b ?? 0),
-        sort: "asc" as const,
-      },
-
+      ...(isPureMode ? [
+        {
+          field: "predicted_score",
+          headerName: "LogS (Predicted)",
+          width: 150,
+          valueFormatter: (p: any) => p.value?.toFixed(4),
+          cellClass: "text-center font-bold text-primary bg-primary/5",
+          sort: "desc" as const,
+        }
+      ] : [
+        {
+          field: "__rank",
+          headerName: "Rank",
+          width: 120,
+          cellRenderer: RankCellRenderer,
+          headerComponent: RankHeaderComponent,
+          cellClass: "text-center",
+          comparator: (a: any, b: any) => (a ?? 0) - (b ?? 0),
+          sort: "asc" as const,
+        }
+      ])
     ];
     return cols;
-  }, []);
+  }, [isPureMode]);
 
   // ── Default Column Config ────────────────────────────────────────────────
   const defaultColDef = useMemo(

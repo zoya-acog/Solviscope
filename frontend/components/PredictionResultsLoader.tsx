@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { PredictionResultsGrid, PredictionResult } from './PredictionResultsGrid';
+import { PureAnalysisResults, PureAnalysisData } from './PureAnalysisResults';
 import { Loader2, AlertCircle } from 'lucide-react';
+import { SOLVENTS } from './PredictionWizard';
 
 interface ValidatedRow {
   formulationId: string;
@@ -19,15 +21,17 @@ interface Props {
   solvent2Smiles: string[];
   comp1: string;
   temperature: string;
+  solventSystem?: string;
   validatedRows?: ValidatedRow[];
 }
 
 export function PredictionResultsLoader({
-  inputType, soluteSmiles, solvent1Smiles, solvent2Smiles, comp1, temperature, validatedRows = []
+  inputType, soluteSmiles, solvent1Smiles, solvent2Smiles, comp1, temperature, solventSystem, validatedRows = []
 }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<PredictionResult[]>([]);
+  const [pureData, setPureData] = useState<PureAnalysisData | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -37,17 +41,28 @@ export function PredictionResultsLoader({
 
       try {
         if (inputType === 'default') {
-          // Default mode: single solute SMILES, sweep over preset solvent pairs
-          const response = await fetch('/api/predict/sweep', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ solute_smiles: soluteSmiles }),
-          });
-          const data = await response.json();
-          if (!response.ok) throw new Error(data.error || 'Failed to fetch predictions');
-          if (isMounted) setResults(data.predictions || []);
-
+          if (solventSystem === 'pure') {
+            // Pure Sweep mode: test solute against standard pure dataset
+            const response = await fetch('/api/predict/pure-solvents', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ solute_smiles: soluteSmiles }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Failed to fetch pure solvent analysis');
+            if (isMounted) setPureData(data);
           } else {
+            // Default Binary mode: single solute SMILES, sweep over preset solvent pairs
+            const response = await fetch('/api/predict/sweep', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ solute_smiles: soluteSmiles }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Failed to fetch predictions');
+            if (isMounted) setResults(data.predictions || []);
+          }
+        } else {
             // CSV/Custom mode: send each validated CSV row to /api/predict/custom
             const validRows = validatedRows.filter(r => r.validity === 'Valid');
 
@@ -96,8 +111,18 @@ export function PredictionResultsLoader({
               if (!response.ok) throw new Error(data.error || `Row ${row.formulationId}: prediction failed`);
 
               // Endpoint returns { predictions: [responseData] }
-              const rowPredictions: PredictionResult[] = data.predictions || [];
-              allResults.push(...rowPredictions);
+              const rawPredictions: PredictionResult[] = data.predictions || [];
+              const mappedPredictions = rawPredictions.map((p) => {
+                const s1Match = SOLVENTS.find(s => s.smiles === p.solvent1_smiles);
+                const s2Match = SOLVENTS.find(s => s.smiles === p.solvent2_smiles);
+                return {
+                  ...p,
+                  solvent1_name: s1Match ? s1Match.label : p.solvent1_name,
+                  solvent2_name: s2Match ? s2Match.label : p.solvent2_name,
+                };
+              });
+              
+              allResults.push(...mappedPredictions);
             }
             if (isMounted) setResults(allResults);
           }
@@ -131,6 +156,10 @@ export function PredictionResultsLoader({
         <p className="text-sm text-muted-foreground">{error}</p>
       </div>
     );
+  }
+
+  if (pureData) {
+    return <PureAnalysisResults data={pureData} />;
   }
 
   return (

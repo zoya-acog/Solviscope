@@ -227,17 +227,30 @@ class SolubilityPredictor:
 
         temp_range = list(range(250, 451, 10))
 
-        solvent_predictions = {}
-        for solvent_name, solvent_smiles in SOLVENT_REGISTRY.items():
-            predictions_at_temps = []
+        # Build a single list of all prediction requests for maximum batching efficiency
+        all_requests = []
+        solvent_names = list(SOLVENT_REGISTRY.keys())
+        
+        for solvent_name in solvent_names:
+            solvent_smiles = SOLVENT_REGISTRY[solvent_name]
             for temp in temp_range:
-                req = PredictionRequest(
+                all_requests.append(PredictionRequest(
                     solute_smiles=solute_smiles,
                     solvent_smiles=solvent_smiles,
                     temperature_k=temp,
-                )
-                pred = self.predict_batch([req])[0]
-                predictions_at_temps.append(pred.predicted_logs)
+                ))
+                
+        # Perform a single large batched forward pass
+        all_predictions = self.predict_batch(all_requests)
+        
+        # Unpack the linear predictions back into the solvent_predictions dict
+        solvent_predictions = {}
+        pred_idx = 0
+        for solvent_name in solvent_names:
+            predictions_at_temps = []
+            for _ in temp_range:
+                predictions_at_temps.append(all_predictions[pred_idx].predicted_logs)
+                pred_idx += 1
             solvent_predictions[solvent_name] = predictions_at_temps
 
         solvent_names = list(SOLVENT_REGISTRY.keys())

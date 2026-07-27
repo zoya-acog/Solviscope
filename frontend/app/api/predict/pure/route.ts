@@ -6,7 +6,7 @@ export async function POST(request: NextRequest) {
 
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000';
     
-    const response = await fetch(`${backendUrl}/predict/pure`, {
+    const response = await fetch(`${backendUrl}/pure/predict`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -33,7 +33,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ predictions: responseData });
+    const mappedResults = responseData.map((res: any, idx: number) => {
+      const input = body[idx];
+      return {
+        solvent1_name: "Pure Solvent",
+        solvent1_smiles: input.solvent_smiles,
+        solvent2_name: "None",
+        solvent2_smiles: "",
+        comp_1: 1.0,
+        comp_2: 0.0,
+        temperature: res.temperature_k || input.temperature_k,
+        predicted_score: res.predicted_logs
+      };
+    });
+
+    return NextResponse.json({ predictions: mappedResults });
   } catch (error) {
     console.error('Error in pure API route:', error);
     return NextResponse.json(
