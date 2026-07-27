@@ -62,16 +62,31 @@ export function PredictionResultsLoader({
               const [sol, sv1, sv2] = row.smilesList;
               const [, c1, c2] = row.ratios;
 
-              const payload: any = {
-                solute_smiles: sol,
-                solvent1_smiles: sv1,
-                solvent2_smiles: sv2,
-                comp_1: parseFloat(c1 ?? '0'),
-                comp_2: parseFloat(c2 ?? '0'),
-                temperature: parseFloat(row.temp_C) || 298.15,
-              };
+              const isPure = !sv2;
+              let payload: any;
+              
+              if (isPure) {
+                payload = [
+                  {
+                    solute_smiles: sol,
+                    solvent_smiles: sv1,
+                    temperature_k: parseFloat(row.temp_C) || 298.15,
+                  }
+                ];
+              } else {
+                payload = {
+                  solute_smiles: sol,
+                  solvent1_smiles: sv1,
+                  solvent2_smiles: sv2,
+                  comp_1: parseFloat(c1 ?? '0'),
+                  comp_2: parseFloat(c2 ?? '0'),
+                  temperature: parseFloat(row.temp_C) || 298.15,
+                };
+              }
 
-              const response = await fetch('/api/predict/custom', {
+              const endpoint = isPure ? '/api/predict/pure' : '/api/predict/custom';
+
+              const response = await fetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -80,7 +95,7 @@ export function PredictionResultsLoader({
               const data = await response.json();
               if (!response.ok) throw new Error(data.error || `Row ${row.formulationId}: prediction failed`);
 
-              // /api/predict/custom returns { predictions: [responseData] }
+              // Endpoint returns { predictions: [responseData] }
               const rowPredictions: PredictionResult[] = data.predictions || [];
               allResults.push(...rowPredictions);
             }

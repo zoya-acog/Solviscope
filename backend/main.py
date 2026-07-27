@@ -127,6 +127,11 @@ async def startup_event():
 # ---------------------------------------------------------------------------
 # Pydantic Schemas
 # ---------------------------------------------------------------------------
+class PureRequest(BaseModel):
+    solute_smiles: str
+    solvent_smiles: str
+    temperature_k: float
+
 class SweepRequest(BaseModel):
     solute_smiles: str
 
@@ -271,6 +276,44 @@ async def predict_sweep(req: SweepRequest):
     results.sort(key=lambda x: x.predicted_score, reverse=True)
     return results
 
+
+@app.post("/predict/pure", response_model=List[PredictionResult])
+async def predict_pure(requests: List[PureRequest]):
+    """
+    Evaluates a batch of pure solvents for a given solute.
+    """
+    if not requests:
+        return []
+
+    solutes = [req.solute_smiles for req in requests]
+    solv1s = [req.solvent_smiles for req in requests]
+    solv2s = solv1s # Dummy, same solvent since it's pure
+    comp1s = [1.0 for _ in requests]
+    comp2s = [0.0 for _ in requests]
+    temps = [req.temperature_k for req in requests]
+
+    scores = build_batch_and_infer(
+        solutes=solutes,
+        solv1s=solv1s,
+        solv2s=solv2s,
+        comp1s=comp1s,
+        comp2s=comp2s,
+        temps=temps,
+    )
+
+    results = []
+    for i in range(len(scores)):
+        results.append(PredictionResult(
+            solvent1_name="Pure Solvent",
+            solvent1_smiles=solv1s[i],
+            solvent2_name="None",
+            solvent2_smiles="",
+            comp_1=1.0,
+            comp_2=0.0,
+            temperature=temps[i],
+            predicted_score=round(float(scores[i]), 4),
+        ))
+    return results
 
 @app.post("/predict/custom", response_model=PredictionResult)
 async def predict_custom(req: CustomRequest):
