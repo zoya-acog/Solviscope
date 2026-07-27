@@ -1,11 +1,11 @@
 version: '3.8'
 
 services:
-  himnet-api:
+  solviscope-api:
     build: .
-    container_name: himnet_api
+    container_name: solviscope_api
     labels:
       user: "${USER}"
-      description: "HimNet Mixture Solubility Prediction API"
+      description: "SolviScope Unified Solubility Prediction API (Mixture + Pure)"
     environment:
-      - CHECKPOINT_PATH=/app/best_checkpoint.pt
+      - CHECKPOINT_PATH=/app/mixture/best_checkpoint.pt

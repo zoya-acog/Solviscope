@@ -51,7 +51,10 @@ MORGAN_NUM_BITS = 2048
 FP_FDIM = 2048 + 167 + 2048 + 2048 + 27   # 6338, matching original HimNet
 
 _RDKIT_DESC_LIST = Descriptors._descList
-N_RDKIT_DESC = len(_RDKIT_DESC_LIST)   # matches CatBoost's rdkit_maccs experiment (~217 descriptors)
+# Hardcoded to the RDKit 2023.09.6 descriptor count (210) so the model dimension
+# matches the training checkpoint regardless of the installed RDKit version.
+# RDKit 2025.x added 7 new descriptors which would break checkpoint loading.
+N_RDKIT_DESC = 210
 
 # [alpha, beta, pi_star, has_kt_flag] + [delta_d, delta_p, delta_h, has_hansen_flag] + RDKit 2D + MACCS(167)
 SOLVENT_DESC_DIM = 4 + 4 + N_RDKIT_DESC + 167
@@ -535,6 +538,8 @@ def get_solvent_descriptors(smiles: str) -> List[float]:
             # Clamp to a safe range -- values this large carry no additional
             # signal anyway once they're this far outside typical descriptor scale.
             rdkit_desc = [max(-1e4, min(1e4, v)) for v in rdkit_desc]
+            # Truncate to training-time descriptor count to match checkpoint dimensions
+            rdkit_desc = rdkit_desc[:N_RDKIT_DESC]
         except Exception:
             rdkit_desc = [0.0] * N_RDKIT_DESC
 

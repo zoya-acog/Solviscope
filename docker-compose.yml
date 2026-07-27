@@ -8,9 +8,9 @@ services:
     container_name: solviscope_backend
     labels:
       user: "${USER}"
-      description: "HimNet Mixture Solubility Prediction API"
+      description: "SolviScope Unified Solubility Prediction API (Mixture + Pure)"
     environment:
-      - CHECKPOINT_PATH=/app/best_checkpoint.pt
+      - CHECKPOINT_PATH=/app/mixture/best_checkpoint.pt
 
   frontend:
     build:

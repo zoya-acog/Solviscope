@@ -55,8 +55,8 @@ _cfe_mod = _load_module("CommonFeatureExtractor",
     os.path.join(_HIMNET_ROOT, "model", "module", "CommonFeatureExtractor.py"))
 CommonFeatureExtractor = _cfe_mod.CommonFeatureExtractor
 
-from mixture_dataset import (build_batch_mol_graph, get_batch_solvent_descriptors,
-                             ATOM_FDIM, BOND_FDIM, FP_FDIM, SOLVENT_DESC_DIM)
+from .dataset import (build_batch_mol_graph, get_batch_solvent_descriptors,
+                      ATOM_FDIM, BOND_FDIM, FP_FDIM, SOLVENT_DESC_DIM)
 
 
 class ThermodynamicCrossAttention(nn.Module):

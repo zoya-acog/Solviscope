@@ -1,7 +1,27 @@
-rdkit==2023.09.6
-pandas==2.1.4
+# SolviScope Unified Backend Dependencies
+# Combines HimNet Mixture + MPNN Pure-solvent model requirements
+
+# FastAPI / server
+fastapi==0.128.5
+uvicorn[standard]==0.40.0
+pydantic==2.12.5
+python-multipart==0.0.22
+
+# NOTE: torch and torch-geometric are installed separately in the Dockerfile
+# (from the CPU wheel index) to avoid duplicate/conflicting pip installs.
+# Do NOT add them here.
+
+# Chemistry
+rdkit==2025.9.3
+
+# Scientific computing
 numpy==1.26.4
-scipy==1.13.1
-fastapi==0.111.0
-uvicorn[standard]==0.30.1
-pydantic==2.7.4
+pandas==3.0.0
+scipy==1.17.0
+
+# Visualization (heatmaps)
+matplotlib==3.9.4
+seaborn==0.13.2
+
+# Utilities
+requests==2.32.5
