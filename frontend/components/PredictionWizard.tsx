@@ -11,15 +11,33 @@ import dynamic from 'next/dynamic';
 
 import JsmeEditor from "./JsmeEditor";
 
-/* ── Solvent Pairs ── */
-export const SOLVENTS = [
-  { id: "water", label: "Water", smiles: "O" },
+export const PURE_SOLVENTS = [
+  { id: "hexane", label: "n-hexane", smiles: "CCCCCC" },
+  { id: "dioxane", label: "1,4-dioxane", smiles: "C1COCCO1" },
+  { id: "toluene", label: "Toluene", smiles: "Cc1ccccc1" },
+  { id: "butyl_acetate", label: "n-butyl acetate", smiles: "CCCCOC(=O)C" },
+  { id: "ethyl_acetate", label: "Ethyl Acetate", smiles: "CCOC(=O)C" },
+  { id: "methyl_acetate", label: "Methyl acetate", smiles: "COC(=O)C" },
+  { id: "thf", label: "THF", smiles: "C1CCOC1" },
+  { id: "pentanol", label: "n-pentanol", smiles: "CCCCCO" },
+  { id: "sec_butanol", label: "sec-butanol", smiles: "CCC(C)O" },
+  { id: "butanol", label: "n-butanol", smiles: "CCCCO" },
+  { id: "isobutanol", label: "Isobutanol", smiles: "CC(C)CO" },
+  { id: "isopropanol", label: "Isopropanol", smiles: "CC(C)O" },
+  { id: "butanone", label: "2-butanone", smiles: "CCC(=O)C" },
+  { id: "propanol", label: "n-propanol", smiles: "CCCO" },
+  { id: "acetone", label: "Acetone", smiles: "CC(=O)C" },
   { id: "ethanol", label: "Ethanol", smiles: "CCO" },
-  { id: "ethyl_acetate", label: "Ethyl Acetate", smiles: "CC(=O)OCC" },
+  { id: "methanol", label: "Methanol", smiles: "CO" },
+  { id: "dmf", label: "DMF", smiles: "CN(C)C=O" },
+  { id: "acetonitrile", label: "Acetonitrile", smiles: "CC#N" },
+  { id: "water", label: "Water", smiles: "O" },
+];
+
+export const SOLVENTS = [
+  ...PURE_SOLVENTS,
   { id: "heptane", label: "Heptane", smiles: "CCCCCCC" },
   { id: "isopropyl_acetate", label: "Isopropyl Acetate", smiles: "CC(C)OC(=O)C" },
-  { id: "acetone", label: "Acetone", smiles: "CC(=O)C" },
-  { id: "thf", label: "THF", smiles: "C1CCOC1" },
   { id: "dmso", label: "DMSO", smiles: "CS(=O)C" },
 ];
 
@@ -36,7 +54,7 @@ const SOLVENT_PAIRS = [
 /* ── Step definitions ── */
 const STEPS = [
   { id: 1, label: "Solute", sub: "Define solute & mixture type" },
-  { id: 2, label: "Input Data", sub: "Upload your solvents" },
+  { id: 2, label: "Solvent", sub: "Upload your solvents" },
   { id: 3, label: "Validate", sub: "Review and validate input" },
   { id: 4, label: "Rank", sub: "Explore ranked solvent systems" },
 ];
@@ -191,9 +209,9 @@ const StructureImage = memo(function StructureImage({
         if (data.results.success) {
           let imgSrc = "";
           if (data.results.svg) {
-             imgSrc = `data:image/svg+xml;utf8,${encodeURIComponent(data.results.svg)}`;
+            imgSrc = `data:image/svg+xml;utf8,${encodeURIComponent(data.results.svg)}`;
           } else if (data.results.image_base64) {
-             imgSrc = `data:image/png;base64,${data.results.image_base64}`;
+            imgSrc = `data:image/png;base64,${data.results.image_base64}`;
           }
           setImageData(imgSrc);
           structureImageCache.set(cacheKey, imgSrc);
@@ -386,7 +404,7 @@ export default function PredictionWizard() {
     const sm0Idx = headers.findIndex((h) => h.toLowerCase() === "smiles_0");
     const sm1Idx = headers.findIndex((h) => h.toLowerCase() === "smiles_1");
     const sm2Idx = headers.findIndex((h) => h.toLowerCase() === "smiles_2");
-    
+
     const comp1Idx = headers.findIndex((h) => h.toLowerCase() === "comp_1");
     const comp2Idx = headers.findIndex((h) => h.toLowerCase() === "comp_2");
     const tempIdx = headers.findIndex((h) => h.toLowerCase().includes("temperature") || h.toLowerCase().includes("temp"));
@@ -398,9 +416,9 @@ export default function PredictionWizard() {
       const s0 = get(sm0Idx);
       const s1 = get(sm1Idx);
       const s2 = get(sm2Idx);
-      
+
       const smiles = [s0, s1, s2].filter(Boolean);
-      
+
       const c1 = get(comp1Idx);
       const c2 = get(comp2Idx);
       const ratios = ["1.0"]; // solute fraction
@@ -483,7 +501,7 @@ export default function PredictionWizard() {
     if (step !== 2) return;
 
     let rowsToValidate: ValidatedRow[] = [];
-    
+
     if (inputType === "csv") {
       rowsToValidate = previewRows.map((r) => ({
         formulationId: r.formulationId,
@@ -497,7 +515,7 @@ export default function PredictionWizard() {
     } else if (inputType === "custom") {
       const rows = [];
       let counter = 1;
-      
+
       if (solventSystem === "pure") {
         if (singleSMILES1.trim() !== "") {
           rows.push({
@@ -513,7 +531,7 @@ export default function PredictionWizard() {
           const c1 = parseFloat(comp1);
           const c2 = (1.0 - c1).toFixed(4);
           const c1Str = c1.toFixed(4);
-          
+
           for (let i = 0; i < solvent1Smiles.length; i++) {
             for (let j = i + 1; j < solvent1Smiles.length; j++) {
               const s1 = solvent1Smiles[i];
@@ -803,75 +821,75 @@ export default function PredictionWizard() {
                 return (
                   <div className="w-full overflow-x-auto rounded-2xl border border-border bg-card shadow-lg">
                     <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-primary/10 bg-accent/40 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    <th className="px-4 py-3.5 w-16">ID</th>
-                    <th className="px-4 py-3.5">Solute</th>
-                    <th className="px-4 py-3.5 w-24">Structure</th>
-                    <th className="px-4 py-3.5">Solvents</th>
-                    <th className="px-4 py-3.5 w-48">Structures</th>
-                    <th className="px-4 py-3.5 w-20">Temp</th>
-                    <th className="px-4 py-3.5 w-24">Validity</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border text-sm">
-                  {compareColumns.map((col) => (
-                    <tr key={col.name} className="hover:bg-accent/40 transition-colors">
-                      <td className="px-4 py-4 font-mono font-medium text-foreground">
-                        {col.name}
-                      </td>
+                      <thead>
+                        <tr className="border-b border-primary/10 bg-accent/40 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                          <th className="px-4 py-3.5 w-16">ID</th>
+                          <th className="px-4 py-3.5">Solute</th>
+                          <th className="px-4 py-3.5 w-24">Structure</th>
+                          <th className="px-4 py-3.5">Solvents</th>
+                          <th className="px-4 py-3.5 w-48">Structures</th>
+                          <th className="px-4 py-3.5 w-20">Temp</th>
+                          <th className="px-4 py-3.5 w-24">Validity</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border text-sm">
+                        {compareColumns.map((col) => (
+                          <tr key={col.name} className="hover:bg-accent/40 transition-colors">
+                            <td className="px-4 py-4 font-mono font-medium text-foreground">
+                              {col.name}
+                            </td>
 
-                      {/* Solute (Text) */}
-                      <td className="px-4 py-4">
-                        <div className="text-xs">
-                          <span className="font-semibold text-primary underline break-all inline-block max-w-[200px]">
-                            {col.smiles}
-                          </span>
-                        </div>
-                      </td>
+                            {/* Solute (Text) */}
+                            <td className="px-4 py-4">
+                              <div className="text-xs">
+                                <span className="font-semibold text-primary underline break-all inline-block max-w-[200px]">
+                                  {col.smiles}
+                                </span>
+                              </div>
+                            </td>
 
-                      {/* Solute Structure */}
-                      <td className="px-4 py-4">
-                        <div className="w-16 h-16 bg-white border border-border rounded-md overflow-hidden flex items-center justify-center p-1 cursor-pointer hover:border-primary hover:shadow-sm transition-all" onClick={() => setModalSmiles(col.smiles)}>
-                          <StructureImage smiles={col.smiles} />
-                        </div>
-                      </td>
+                            {/* Solute Structure */}
+                            <td className="px-4 py-4">
+                              <div className="w-16 h-16 bg-white border border-border rounded-md overflow-hidden flex items-center justify-center p-1 cursor-pointer hover:border-primary hover:shadow-sm transition-all" onClick={() => setModalSmiles(col.smiles)}>
+                                <StructureImage smiles={col.smiles} />
+                              </div>
+                            </td>
 
-                      {/* Info */}
-                      <td className="px-4 py-4">
-                        <div className="text-xs space-y-1">
-                          <span className="text-muted-foreground">Tanimoto: {col.tanimoto_similarity?.toFixed(2)}</span>
-                          <br />
-                          <span className="text-muted-foreground">Score: {col.pred_log10_cmc_M?.toFixed(3)}</span>
-                        </div>
-                      </td>
+                            {/* Info */}
+                            <td className="px-4 py-4">
+                              <div className="text-xs space-y-1">
+                                <span className="text-muted-foreground">Tanimoto: {col.tanimoto_similarity?.toFixed(2)}</span>
+                                <br />
+                                <span className="text-muted-foreground">Score: {col.pred_log10_cmc_M?.toFixed(3)}</span>
+                              </div>
+                            </td>
 
-                      {/* Description */}
-                      <td className="px-4 py-4">
-                        <span className="text-xs text-muted-foreground">{col.change_description}</span>
-                      </td>
+                            {/* Description */}
+                            <td className="px-4 py-4">
+                              <span className="text-xs text-muted-foreground">{col.change_description}</span>
+                            </td>
 
-                      <td className="px-4 py-4 text-xs font-semibold text-muted-foreground whitespace-nowrap">
-                        —
-                      </td>
+                            <td className="px-4 py-4 text-xs font-semibold text-muted-foreground whitespace-nowrap">
+                              —
+                            </td>
 
-                      <td className="px-4 py-4">
-                        <span className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold border shadow-sm ${col.badgeClass}`}>
-                          {col.badge}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                            <td className="px-4 py-4">
+                              <span className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold border shadow-sm ${col.badgeClass}`}>
+                                {col.badge}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
 
-                  {validatedRows.length === 0 && (
-                    <tr>
-                      <td colSpan={7} className="text-center py-8 text-xs text-muted-foreground">
-                        No rows available. Please define a ternary system in Step 1.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                        {validatedRows.length === 0 && (
+                          <tr>
+                            <td colSpan={7} className="text-center py-8 text-xs text-muted-foreground">
+                              No rows available. Please define a ternary system in Step 1.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
                   </div>
                 )
               })()
@@ -1107,29 +1125,12 @@ export default function PredictionWizard() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch relative">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-accent/50 text-muted-foreground text-xs font-bold px-2 py-1 rounded-full hidden md:block z-10 border border-border">
-              OR
-            </div>
-            
-            {/* Left side: SMILES Input */}
-            <div className={`flex flex-col space-y-3 border border-border rounded-xl p-4 bg-card relative transition-all ${activeInputMode === "drawn" ? "opacity-50 pointer-events-none" : ""}`}>
-              <h3 className="text-sm font-bold text-foreground text-center">SMILES INPUT</h3>
-              <div className="flex-1 flex flex-col justify-center">
-                <input
-                  type="text"
-                  value={activeInputMode === "drawn" ? "" : soluteSmiles}
-                  onChange={(e) => {
-                    setSoluteSmiles(e.target.value);
-                    if (e.target.value) setActiveInputMode("manual");
-                    else setActiveInputMode(null);
-                  }}
-                  disabled={activeInputMode === "drawn"}
-                  placeholder="e.g. CC(=O)Nc1ccc(O)cc1"
-                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none transition-colors"
-                />
-              </div>
-              <div className="flex justify-center">
+          <div className="flex flex-col gap-8 max-w-2xl mx-auto mt-6">
+
+            {/* Top: SMILES Input */}
+            <div className={`flex flex-col space-y-3 transition-all ${activeInputMode === "drawn" ? "opacity-40 pointer-events-none blur-[1px]" : ""}`}>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-foreground">Enter SMILES String</h3>
                 {activeInputMode === "manual" && soluteSmiles ? (
                   <button
                     type="button"
@@ -1137,9 +1138,9 @@ export default function PredictionWizard() {
                       setSoluteSmiles("");
                       setActiveInputMode(null);
                     }}
-                    className="rounded-lg border border-destructive/80 bg-background px-6 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/10 transition-colors shadow-sm"
+                    className="text-[11px] font-bold text-destructive hover:text-destructive/80 transition-colors uppercase tracking-wider"
                   >
-                    Clear Sample
+                    Clear Input
                   </button>
                 ) : (
                   <button
@@ -1148,20 +1149,66 @@ export default function PredictionWizard() {
                       setSoluteSmiles("CC(=O)Nc1ccc(O)cc1");
                       setActiveInputMode("manual");
                     }}
-                    className="rounded-lg border border-foreground/80 bg-background px-6 py-1.5 text-xs font-bold text-foreground hover:bg-accent transition-colors shadow-sm"
+                    className="text-[11px] font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-wider"
                   >
                     Try Sample
                   </button>
                 )}
               </div>
+              <input
+                type="text"
+                value={activeInputMode === "drawn" ? "" : soluteSmiles}
+                onChange={(e) => {
+                  setSoluteSmiles(e.target.value);
+                  if (e.target.value) setActiveInputMode("manual");
+                  else setActiveInputMode(null);
+                }}
+                disabled={activeInputMode === "drawn"}
+                placeholder="e.g. CC(=O)Nc1ccc(O)cc1"
+                className="w-full rounded-xl border border-border/80 bg-card px-4 py-3 text-sm focus:border-primary/60 focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all shadow-sm font-mono placeholder:font-sans"
+              />
             </div>
 
-            {/* Right side: JSME Editor */}
-            <div className={`flex flex-col space-y-3 border border-border rounded-xl p-4 bg-card transition-all ${activeInputMode === "manual" ? "opacity-50 pointer-events-none" : ""}`}>
-              <h3 className="text-sm font-bold text-foreground text-center">Structure draw widget</h3>
-              <div className="flex-1 flex justify-center bg-white border border-border rounded-lg overflow-hidden p-1 min-h-[250px]">
+            {/* Divider */}
+            <div className="relative flex items-center py-2">
+              <div className="flex-grow border-t border-border/60"></div>
+              <span className="shrink-0 mx-4 text-[10px] font-extrabold text-muted-foreground uppercase bg-accent/40 px-3 py-1 rounded-full border border-border/50 shadow-sm tracking-widest">
+                OR
+              </span>
+              <div className="flex-grow border-t border-border/60"></div>
+            </div>
+
+            {/* Bottom: JSME Editor */}
+            <div className={`flex flex-col space-y-3 transition-all ${activeInputMode === "manual" ? "opacity-40 pointer-events-none blur-[1px]" : ""}`}>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-foreground">Draw Molecular Structure</h3>
+                {activeInputMode === "drawn" && soluteSmiles ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSoluteSmiles("");
+                      setActiveInputMode(null);
+                    }}
+                    className="text-[11px] font-bold text-destructive hover:text-destructive/80 transition-colors uppercase tracking-wider"
+                  >
+                    Clear Structure
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSoluteSmiles("CC(=O)Nc1ccc(O)cc1");
+                      setActiveInputMode("drawn");
+                    }}
+                    className="text-[11px] font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-wider"
+                  >
+                    Try Sample
+                  </button>
+                )}
+              </div>
+              <div className="bg-white border border-border/80 rounded-xl overflow-hidden p-1.5 shadow-sm min-h-[300px] flex">
                 <JsmeEditor
-                  height="250px"
+                  height="300px"
                   width="100%"
                   onChange={(smiles) => {
                     setSoluteSmiles(smiles);
@@ -1171,62 +1218,9 @@ export default function PredictionWizard() {
                   smiles={activeInputMode === "manual" ? "" : soluteSmiles}
                 />
               </div>
-              <div className="flex justify-center">
-                {activeInputMode === "drawn" && soluteSmiles ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSoluteSmiles("");
-                      setActiveInputMode(null);
-                    }}
-                    className="rounded-lg border border-destructive/80 bg-background px-6 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/10 transition-colors shadow-sm"
-                  >
-                    Clear Sample
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSoluteSmiles("CC(=O)Nc1ccc(O)cc1");
-                      setActiveInputMode("drawn");
-                    }}
-                    className="rounded-lg border border-foreground/80 bg-background px-6 py-1.5 text-xs font-bold text-foreground hover:bg-accent transition-colors shadow-sm"
-                  >
-                    Try Sample
-                  </button>
-                )}
-              </div>
             </div>
           </div>
 
-          {/* Solvent System Selection */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-foreground">Select Solvent system</h3>
-            <div className="flex bg-background border border-foreground/60 rounded-lg w-fit overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setSolventSystem("pure")}
-                className={`px-12 py-2 text-sm font-bold transition-all border-r border-foreground/60 ${
-                  solventSystem === "pure"
-                    ? "bg-accent text-foreground"
-                    : "bg-background text-foreground hover:bg-accent/50"
-                }`}
-              >
-                pure
-              </button>
-              <button
-                type="button"
-                onClick={() => setSolventSystem("binary")}
-                className={`px-12 py-2 text-sm font-bold transition-all ${
-                  solventSystem === "binary"
-                    ? "bg-accent text-foreground"
-                    : "bg-background text-foreground hover:bg-accent/50"
-                }`}
-              >
-                binary
-              </button>
-            </div>
-          </div>
 
           <div className="flex items-center justify-end pt-2 pb-4">
             <button
@@ -1253,7 +1247,38 @@ export default function PredictionWizard() {
         <StepBar current={2} onStepClick={setStep} />
 
         <div className="mx-auto w-full max-w-4xl px-6 py-4 space-y-3">
-          <div className="rounded-xl border border-primary/10 bg-card p-6 shadow-lg shadow-primary/5 space-y-4">
+          <div className="rounded-xl border border-primary/10 bg-card p-6 shadow-lg shadow-primary/5 space-y-6">
+            
+            {/* Solvent System Selection */}
+            <div className="space-y-3 border-b border-border pb-6">
+              <h3 className="text-sm font-bold text-foreground">Select Solvent system</h3>
+              <div className="flex bg-background border border-foreground/60 rounded-lg w-fit overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSolventSystem("pure");
+                    if (inputType === "csv") setInputType("default");
+                  }}
+                  className={`px-12 py-2 text-sm font-bold transition-all border-r border-foreground/60 ${solventSystem === "pure"
+                    ? "bg-accent text-foreground"
+                    : "bg-background text-foreground hover:bg-accent/50"
+                    }`}
+                >
+                  pure
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSolventSystem("binary")}
+                  className={`px-12 py-2 text-sm font-bold transition-all ${solventSystem === "binary"
+                    ? "bg-accent text-foreground"
+                    : "bg-background text-foreground hover:bg-accent/50"
+                    }`}
+                >
+                  binary
+                </button>
+              </div>
+            </div>
+
             <div className="flex flex-col gap-3">
               <div>
                 <h2 className="text-lg font-bold text-foreground">Compound Input</h2>
@@ -1296,98 +1321,98 @@ export default function PredictionWizard() {
                     Custom Input
                   </button>
                 </div>
-                  {inputType === "default" && (
-                    <div className="flex shrink-0">
-                      {soluteSmiles !== "" ? (
-                        <button
-                          type="button"
-                          onClick={() => { setSoluteSmiles(""); setSoluteName(""); setIsSampleLoaded(false); }}
-                          className="rounded-lg border border-destructive/20 bg-background px-4 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/5 transition-colors"
-                        >
-                          Clear Input
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => { setSoluteSmiles("CC(=O)Nc1ccc(O)cc1"); setSoluteName("Paracetamol"); setIsSampleLoaded(true); }}
-                          className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
-                        >
-                          Try Sample
-                        </button>
-                      )}
-                    </div>
-                  )}
-                  {inputType === "csv" && (
-                    <div className="flex shrink-0 items-center gap-2">
+                {inputType === "default" && (
+                  <div className="flex shrink-0">
+                    {soluteSmiles !== "" ? (
                       <button
                         type="button"
-                        onClick={handleDownloadSampleCsv}
-                        className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-1.5 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors"
+                        onClick={() => { setSoluteSmiles(""); setSoluteName(""); setIsSampleLoaded(false); }}
+                        className="rounded-lg border border-destructive/20 bg-background px-4 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/5 transition-colors"
                       >
-                        <Download className="h-3.5 w-3.5" />
-                        Download Sample
+                        Clear Input
                       </button>
-                      {isSampleLoaded || uploadedFile ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setUploadedFile(null);
-                            setIsSampleLoaded(false);
-                            setPreviewRows([]);
-                            clearPredictionState();
-                            if (fileInputRef.current) fileInputRef.current.value = "";
-                          }}
-                          className="rounded-lg border border-destructive/20 bg-background px-4 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/5 transition-colors"
-                        >
-                          Clear Sample
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={handleTrySample}
-                          className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
-                        >
-                          Try Sample
-                        </button>
-                      )}
-                    </div>
-                  )}
-                  {inputType === "custom" && (
-                    <div className="flex shrink-0">
-                      {soluteSmiles !== "" || solvent1Smiles.length > 0 || solvent2Smiles.length > 0 || temperature !== "" ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSoluteSmiles("");
-                            setSoluteName("");
-                            setSolvent1Smiles([]);
-                            setSolvent2Smiles([]);
-                            setComp1("");
-                            setTemperature("");
-                          }}
-                          className="rounded-lg border border-destructive/20 bg-background px-4 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/5 transition-colors"
-                        >
-                          Clear Input
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSoluteSmiles("Cc1ccc(cc1)S(=O)(=O)N");
-                            setSoluteName("Sample Compound");
-                            setSolvent1Smiles(["CC(=O)OCC", "CCCCCCC"]);
-                            setSolvent2Smiles([]);
-                            setComp1("0.6");
-                            setTemperature("310.0");
-                          }}
-                          className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
-                        >
-                          Try Sample
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => { setSoluteSmiles("CC(=O)Nc1ccc(O)cc1"); setSoluteName("Paracetamol"); setIsSampleLoaded(true); }}
+                        className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
+                      >
+                        Try Sample
+                      </button>
+                    )}
+                  </div>
+                )}
+                {inputType === "csv" && (
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleDownloadSampleCsv}
+                      className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-1.5 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download Sample
+                    </button>
+                    {isSampleLoaded || uploadedFile ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUploadedFile(null);
+                          setIsSampleLoaded(false);
+                          setPreviewRows([]);
+                          clearPredictionState();
+                          if (fileInputRef.current) fileInputRef.current.value = "";
+                        }}
+                        className="rounded-lg border border-destructive/20 bg-background px-4 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/5 transition-colors"
+                      >
+                        Clear Sample
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleTrySample}
+                        className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
+                      >
+                        Try Sample
+                      </button>
+                    )}
+                  </div>
+                )}
+                {inputType === "custom" && solventSystem === "binary" && (
+                  <div className="flex shrink-0">
+                    {soluteSmiles !== "" || solvent1Smiles.length > 0 || solvent2Smiles.length > 0 || temperature !== "" ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSoluteSmiles("");
+                          setSoluteName("");
+                          setSolvent1Smiles([]);
+                          setSolvent2Smiles([]);
+                          setComp1("");
+                          setTemperature("");
+                        }}
+                        className="rounded-lg border border-destructive/20 bg-background px-4 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/5 transition-colors"
+                      >
+                        Clear Input
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSoluteSmiles("Cc1ccc(cc1)S(=O)(=O)N");
+                          setSoluteName("Sample Compound");
+                          setSolvent1Smiles(["CC(=O)OCC", "CCCCCCC"]);
+                          setSolvent2Smiles([]);
+                          setComp1("0.6");
+                          setTemperature("310.0");
+                        }}
+                        className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
+                      >
+                        Try Sample
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
 
               {/* Try Sample (Only for Pure Custom) */}
               {inputType === "custom" && solventSystem === "pure" && (
@@ -1438,7 +1463,7 @@ export default function PredictionWizard() {
                   <div className="border-t border-border">
                     <div className="p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                       {solventSystem === 'pure' ? (
-                        SOLVENTS.map((s, idx) => (
+                        PURE_SOLVENTS.map((s, idx) => (
                           <div key={idx} className="flex items-center justify-between p-2 rounded-md bg-accent/40 border border-border">
                             <span className="text-xs font-medium text-foreground">{s.label}</span>
                             <span className="text-[10px] text-muted-foreground font-mono bg-background px-1.5 py-0.5 rounded">{s.smiles}</span>
@@ -1589,7 +1614,7 @@ export default function PredictionWizard() {
               type="button"
               disabled={
                 solventSystem === "pure"
-                  ? inputType === "custom" 
+                  ? inputType === "custom"
                     ? (singleSMILES1.trim() === "" || temperature.trim() === "")
                     : (soluteSmiles.trim() === "")
                   : inputType === "csv"
@@ -1717,7 +1742,7 @@ export default function PredictionWizard() {
                             <div className="flex flex-col gap-3 max-h-[320px] overflow-y-auto pr-2 border border-border/50 rounded-lg p-2 bg-accent/10">
                               {solventSystem === 'pure' ? (
                                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-                                  {SOLVENTS.map((s, idx) => (
+                                  {PURE_SOLVENTS.map((s, idx) => (
                                     <div key={idx} className="flex flex-col gap-2 p-2.5 border border-border rounded-md bg-background shadow-sm hover:border-primary/30 transition-colors">
                                       <div className="flex items-center justify-between gap-3">
                                         <div className="flex flex-col items-center gap-1.5 w-full">
@@ -1809,7 +1834,7 @@ export default function PredictionWizard() {
                               ) : <span className="text-muted-foreground text-xs italic">N/A</span>}
                             </div>
                           </td>
-                          
+
                           <td className="px-6 py-4">
                             {row.smilesList[0] ? (
                               <div
