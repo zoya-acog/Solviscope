@@ -186,6 +186,7 @@ export function PureAnalysisResults({ data }: Props) {
       {/* MODAL */}
       {modalSmiles && (
         <StructureModal
+          isOpen={true}
           smiles={modalSmiles}
           onClose={() => setModalSmiles(null)}
         />

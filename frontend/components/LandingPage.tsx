@@ -8,14 +8,23 @@ import { useRouter } from "next/navigation";
 
 
 
-/** Step 2 – Upload: upload arrow from box */
-function IconUpload() {
+/** Step 1 – Solute: single molecule / hexagon */
+function IconSolute() {
   return (
     <svg viewBox="0 0 40 40" fill="none" className="h-8 w-8 stroke-primary" strokeWidth={1.5}>
-      <rect x="8" y="16" width="24" height="18" rx="2" />
-      <polyline points="14,16 14,8 20,3 26,8 26,16" />
-      <line x1="20" y1="3" x2="20" y2="24" />
-      <polyline points="15,10 20,5 25,10" />
+      <polygon points="20,6 30,12 30,24 20,30 10,24 10,12" />
+      <circle cx="20" cy="18" r="4" fill="currentColor" className="text-primary" fillOpacity="0.2" />
+    </svg>
+  );
+}
+
+/** Step 2 – Solvents: flask / beaker */
+function IconSolvent() {
+  return (
+    <svg viewBox="0 0 40 40" fill="none" className="h-8 w-8 stroke-primary" strokeWidth={1.5}>
+      <path d="M14 8 L14 18 L8 30 C8 33 10 35 14 35 L26 35 C30 35 32 33 32 30 L26 18 L26 8" />
+      <line x1="12" y1="14" x2="28" y2="14" />
+      <line x1="12" y1="20" x2="28" y2="20" />
     </svg>
   );
 }
@@ -33,7 +42,7 @@ function IconValidate() {
   );
 }
 
-/** Step 3 – Rank: brain */
+/** Step 4 – Rank: brain */
 function IconPredict() {
   return (
     <svg viewBox="0 0 40 40" fill="none" className="h-8 w-8 stroke-primary" strokeWidth={1.5}>
@@ -52,18 +61,24 @@ function IconPredict() {
 const steps = [
   {
     id: 1,
-    Icon: IconUpload,
-    title: "Input",
-    desc: "Upload your CSV file or try our sample dataset.",
+    Icon: IconSolute,
+    title: "Solute",
+    desc: "Enter the SMILES of your compound of interest.",
   },
   {
     id: 2,
+    Icon: IconSolvent,
+    title: "Solvents",
+    desc: "Choose or upload the binary solvent system to screen.",
+  },
+  {
+    id: 3,
     Icon: IconValidate,
     title: "Validate",
     desc: "We validate your input data and assess the model's domain of applicability for the submitted solvents.",
   },
   {
-    id: 3,
+    id: 4,
     Icon: IconPredict,
     title: "Rank",
     desc: "Our model rank-orders binary solvent system candidates for your compound across mixture compositions.",
@@ -82,7 +97,7 @@ export default function LandingPage() {
       <section className="flex flex-col items-center justify-center px-6 pb-6 pt-10 text-center">
         {/* Title */}
         <h1 className="mb-2 text-4xl font-black tracking-tight text-foreground md:text-5xl">
-          SOLVISCOPE-MIXTURES
+          SOLVISCOPE
         </h1>
         <p className="mb-4 text-lg font-semibold text-muted-foreground">
           Binary Solvent System Ranking Platform
@@ -90,7 +105,7 @@ export default function LandingPage() {
 
         {/* Info Text */}
         <p className="max-w-3xl text-sm text-muted-foreground leading-relaxed">
-          SolviScope-Mixtures rank-orders binary solvent systems for organic compounds using a mixture-aware machine learning model. Designed to help researchers prioritize which systems to test — reducing experimental workload and accelerating the path to the right binary system for purification, crystallization, and formulation.
+          SolviScope rank-orders binary solvent systems for organic compounds using a mixture-aware machine learning model. Designed to help researchers prioritize which systems to test — reducing experimental workload and accelerating the path to the right binary system for purification, crystallization, and formulation.
         </p>
 
         {/* CTA button */}
@@ -114,7 +129,7 @@ export default function LandingPage() {
             <h2 className="mb-4 text-lg font-bold text-foreground text-center">How It Works</h2>
 
             {/* Steps row */}
-            <div className="grid grid-cols-3 gap-0">
+            <div className="grid grid-cols-4 gap-0">
               {steps.map((step, idx) => {
                 const { Icon } = step;
                 return (

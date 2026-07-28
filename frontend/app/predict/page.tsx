@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 
 export const metadata = {
-  title: "SolviScope-Mixtures | Binary Solvent System Ranking Tool",
+  title: "SolviScope | Binary Solvent System Ranking Tool",
   description: "Rank-order binary solvent systems for organic compounds.",
 };
 
