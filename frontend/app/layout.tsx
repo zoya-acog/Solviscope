@@ -21,7 +21,7 @@ const fontMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SolviScope | Binary Solvent System Ranking Platform",
+  title: "SolviScope | Pure + Binary Solvent System Ranking Platform",
   description: "Rank-order binary solvent systems with SolviScope.",
 };
 

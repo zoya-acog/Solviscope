@@ -534,15 +534,15 @@ export default function PredictionWizard() {
       const rows = [];
 
       if (solventSystem === "pure") {
-        if (solvent1Smiles.length > 0) {
+        solvent1Smiles.forEach((smiles, idx) => {
           rows.push({
-            formulationId: `Pure-01`,
-            smilesList: [soluteSmiles, solvent1Smiles[0]],
+            formulationId: `Pure-${String(idx + 1).padStart(2, '0')}`,
+            smilesList: [soluteSmiles, smiles],
             temp_C: temperature || "298.15",
             ratios: ["1.0", "1.0"],
             validity: "Validating" as const,
           });
-        }
+        });
       } else {
         for (let i = 0; i < solvent1Smiles.length; i++) {
           for (let j = i + 1; j < solvent1Smiles.length; j++) {
@@ -1419,10 +1419,26 @@ export default function PredictionWizard() {
             {inputType === "custom" && (
               <div className="space-y-4 border border-primary/10 rounded-xl p-5 bg-accent/20">
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">
-                    {solventSystem === "pure" ? "Solvent" : "Solvents (Multi-select)"}
-                    <span className="text-destructive"> *</span>
-                  </label>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-foreground">
+                      {solventSystem === "pure" ? "Solvent" : "Solvents (Multi-select)"}
+                      <span className="text-destructive"> *</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const availableOptions = (solventSystem === "pure" ? CUSTOM_SOLVENTS : SOLVENTS).map(s => s.smiles);
+                        if (solvent1Smiles.length === availableOptions.length) {
+                          setSolvent1Smiles([]);
+                        } else {
+                          setSolvent1Smiles(availableOptions);
+                        }
+                      }}
+                      className="text-[10px] text-primary font-semibold hover:underline bg-primary/10 px-2 py-0.5 rounded"
+                    >
+                      {solvent1Smiles.length === (solventSystem === "pure" ? CUSTOM_SOLVENTS : SOLVENTS).length ? "Clear all" : "Select all"}
+                    </button>
+                  </div>
                   <MultiSelectDropdown
                     options={(solventSystem === "pure" ? CUSTOM_SOLVENTS : SOLVENTS).map(s => ({ label: s.label, value: s.smiles }))}
                     selectedValues={solvent1Smiles}

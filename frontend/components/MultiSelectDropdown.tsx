@@ -87,12 +87,14 @@ export function MultiSelectDropdown({
               <div
                 key={option.value}
                 onClick={() => handleToggle(option.value)}
-                className={`flex cursor-pointer items-center justify-between px-3 py-2 hover:bg-accent/50 ${
+                className={`flex cursor-pointer items-center gap-2 px-3 py-2 hover:bg-accent/50 ${
                   isSelected ? "bg-accent/30 text-primary font-medium" : "text-foreground"
                 }`}
               >
+                <div className={`flex h-4 w-4 items-center justify-center rounded border ${isSelected ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-background'}`}>
+                  {isSelected && <Check className="h-3 w-3" />}
+                </div>
                 <span>{option.label}</span>
-                {isSelected && <Check className="h-4 w-4 text-primary" />}
               </div>
             );
           })}

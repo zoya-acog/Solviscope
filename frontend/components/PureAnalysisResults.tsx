@@ -4,7 +4,7 @@ import { ColDef } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
 import StructureModal from './StructureModal';
-import { CheckCircle2, FlaskConical, ThermometerSun } from 'lucide-react';
+import { CheckCircle2, FlaskConical, ThermometerSun, LayoutGrid, TableProperties } from 'lucide-react';
 
 interface SolventRanking {
   solvent_name: string;
@@ -57,6 +57,7 @@ const StructureCellRenderer = (props: any) => {
 
 export function PureAnalysisResults({ data }: Props) {
   const [modalSmiles, setModalSmiles] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'heatmap' | 'table'>('heatmap');
 
   const columnDefs = useMemo<ColDef[]>(() => [
     {
@@ -127,60 +128,80 @@ export function PureAnalysisResults({ data }: Props) {
             </div>
           </div>
         </div>
+        <div className="flex items-center bg-muted p-1 rounded-lg border border-border">
+          <button
+            onClick={() => setViewMode('heatmap')}
+            className={`flex items-center justify-center p-2 rounded-md transition-colors ${viewMode === 'heatmap' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+            title="Heatmap View"
+          >
+            <LayoutGrid className="w-5 h-5" />
+          </button>
+          <button
+            onClick={() => setViewMode('table')}
+            className={`flex items-center justify-center p-2 rounded-md transition-colors ${viewMode === 'table' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+            title="Table View"
+          >
+            <TableProperties className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       {/* ── CONTENT ── */}
       <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-8 bg-accent/10">
         
         {/* RANKINGS GRID */}
-        <div className="flex flex-col gap-3">
-          <div>
-            <h3 className="text-lg font-bold text-foreground">Top Solvents</h3>
-            <p className="text-xs text-muted-foreground">Ranked by predicted LogS at {data.ranking_temperature_k}K.</p>
+        {viewMode === 'table' && (
+          <div className="flex flex-col gap-3">
+            <div>
+              <h3 className="text-lg font-bold text-foreground">Top Solvents</h3>
+              <p className="text-xs text-muted-foreground">Ranked by predicted LogS at {data.ranking_temperature_k}K.</p>
+            </div>
+            
+            <div className="ag-theme-alpine w-full h-[400px] rounded-xl overflow-hidden border border-border shadow-sm">
+              <AgGridReact
+                rowData={data.rankings}
+                columnDefs={columnDefs}
+                defaultColDef={defaultColDef}
+                rowHeight={60}
+                headerHeight={48}
+                animateRows={true}
+              />
+            </div>
           </div>
-          
-          <div className="ag-theme-alpine w-full h-[400px] rounded-xl overflow-hidden border border-border shadow-sm">
-            <AgGridReact
-              rowData={data.rankings}
-              columnDefs={columnDefs}
-              defaultColDef={defaultColDef}
-              rowHeight={60}
-              headerHeight={48}
-              animateRows={true}
-            />
-          </div>
-        </div>
+        )}
 
         {/* HEATMAPS */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <div className="flex flex-col gap-3">
-            <div>
-              <h3 className="text-lg font-bold text-foreground">Solubility Heatmap (Static)</h3>
-              <p className="text-xs text-muted-foreground">Absolute solubility across temperature ranges.</p>
+        {viewMode === 'heatmap' && (
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <div className="flex flex-col gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-foreground">Solubility Heatmap (Static)</h3>
+                <p className="text-xs text-muted-foreground">Absolute solubility across temperature ranges.</p>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-4 shadow-sm h-fit">
+                <img 
+                  src={`data:image/png;base64,${data.static_heatmap_base64}`} 
+                  alt="Static Heatmap" 
+                  className="w-full h-auto object-contain rounded-md"
+                />
+              </div>
             </div>
-            <div className="rounded-xl border border-border bg-card p-4 shadow-sm h-fit">
-              <img 
-                src={`data:image/png;base64,${data.static_heatmap_base64}`} 
-                alt="Static Heatmap" 
-                className="w-full h-auto object-contain rounded-md"
-              />
-            </div>
-          </div>
 
-          <div className="flex flex-col gap-3">
-            <div>
-              <h3 className="text-lg font-bold text-foreground">Solubility Heatmap (Dynamic)</h3>
-              <p className="text-xs text-muted-foreground">Relative solubility gradient.</p>
-            </div>
-            <div className="rounded-xl border border-border bg-card p-4 shadow-sm h-fit">
-              <img 
-                src={`data:image/png;base64,${data.dynamic_heatmap_base64}`} 
-                alt="Dynamic Heatmap" 
-                className="w-full h-auto object-contain rounded-md"
-              />
+            <div className="flex flex-col gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-foreground">Solubility Heatmap (Dynamic)</h3>
+                <p className="text-xs text-muted-foreground">Relative solubility gradient.</p>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-4 shadow-sm h-fit">
+                <img 
+                  src={`data:image/png;base64,${data.dynamic_heatmap_base64}`} 
+                  alt="Dynamic Heatmap" 
+                  className="w-full h-auto object-contain rounded-md"
+                />
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* MODAL */}

@@ -100,7 +100,7 @@ export default function LandingPage() {
           SOLVISCOPE
         </h1>
         <p className="mb-4 text-lg font-semibold text-muted-foreground">
-          Binary Solvent System Ranking Platform
+          Pure + Binary Solvent System Ranking Platform
         </p>
 
         {/* Info Text */}
