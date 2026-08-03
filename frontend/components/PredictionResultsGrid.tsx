@@ -17,9 +17,18 @@ import {
   BarChart3,
   Loader2,
   Info,
+  ArrowUp,
+  ArrowDown,
+  ChevronsUpDown,
 } from "lucide-react";
 import { prefetchStructureImage } from "@/utils/prediction";
 import StructureModal from "@/components/StructureModal";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -46,19 +55,67 @@ function RankCellRenderer(params: any) {
   return <span className="font-semibold text-foreground">{val}</span>;
 }
 
-// ─── Rank header with info tooltip ───────────────────────────────────────────
-function RankHeaderComponent() {
+// ─── Rank header with sorting + info tooltip ────────────────────────────────
+function RankHeaderComponent(props: any) {
+  const [sortState, setSortState] = useState<"asc" | "desc" | null>(null);
+
+  useEffect(() => {
+    const onSortChanged = () => {
+      setSortState(
+        props.column.isSortAscending()
+          ? "asc"
+          : props.column.isSortDescending()
+            ? "desc"
+            : null
+      );
+    };
+    props.column.addEventListener("sortChanged", onSortChanged);
+    onSortChanged();
+    return () => props.column.removeEventListener("sortChanged", onSortChanged);
+  }, [props.column]);
+
+  const onClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    props.progressSort(e.shiftKey);
+  };
+
   return (
-    <div className="flex items-center gap-1.5">
+    <div
+      className="flex h-full w-full cursor-pointer items-center gap-1.5 select-none"
+      onClick={onClick}
+    >
       <span className="ag-header-cell-label">
         <span className="ag-header-cell-text" role="columnheader">Rank</span>
       </span>
-      <span
-        className="cursor-help"
-        title="Pairs are ranked by model score in descending order. Rank 1 is the most favorable solvent-antisolvent system for your compound. Scores are relative — a negative score does not indicate a bad system, only that it ranked lower than others in this run."
-      >
-        <Info className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+      <span className="flex items-center text-muted-foreground">
+        {sortState === "asc" ? (
+          <ArrowUp className="h-3 w-3" />
+        ) : sortState === "desc" ? (
+          <ArrowDown className="h-3 w-3" />
+        ) : (
+          <ChevronsUpDown className="h-3 w-3 opacity-50" />
+        )}
       </span>
+      <TooltipProvider delayDuration={150}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="cursor-help" onClick={(e) => e.stopPropagation()}>
+              <Info className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+            </span>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-[240px] bg-gray-900 text-gray-100 border border-gray-700">
+            <div className="space-y-1">
+              <div className="text-xs font-semibold">Rank</div>
+              <div className="text-[11px] leading-relaxed">
+                Pairs are ranked by model score in descending order. Rank 1 is the
+                most favorable solvent-antisolvent system for your compound. Scores
+                are relative — a negative score does not indicate a bad system, only
+                that it ranked lower than others in this run.
+              </div>
+            </div>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     </div>
   );
 }
@@ -137,6 +194,18 @@ export function PredictionResultsGrid({
     };
   }, [results]);
 
+  // ── Temperature label for heading pill ─────────────────────────────────────
+  const tempLabel = useMemo(() => {
+    const temps = Array.from(
+      new Set(results.map((r) => r.temperature).filter((v) => v != null))
+    );
+    if (temps.length === 0) return null;
+    const sorted = [...temps].sort((a, b) => a - b);
+    return sorted.length === 1
+      ? `${sorted[0]} K`
+      : `${sorted[0]} – ${sorted[sorted.length - 1]} K`;
+  }, [results]);
+
   // ── Prefetch structure images for all SMILES ──────────────────────────────
   useEffect(() => {
     const smilesSet = new Set<string>();
@@ -153,16 +222,26 @@ export function PredictionResultsGrid({
   const columnDefs = useMemo<ColDef[]>(() => {
     const cols: ColDef[] = [
       {
+        field: "__rank",
+        headerName: "Rank",
+        width: 120,
+        cellRenderer: RankCellRenderer,
+        headerComponent: RankHeaderComponent,
+        cellClass: "text-center",
+        comparator: (a: any, b: any) => (a ?? 0) - (b ?? 0),
+        sort: "asc" as const,
+      },
+      {
         field: "solvent1_name",
-        headerName: "Solvent",
+        headerName: isPureMode ? "Solvent" : "Solvent 1",
         flex: 1,
-        minWidth: 130,
+        minWidth: 100,
         cellClass: "font-medium text-foreground",
       },
       {
         field: "solvent1_smiles",
-        headerName: "Structure",
-        width: 80,
+        headerName: isPureMode ? "Solvent Structure" : "Solvent1 Structure",
+        width: 160,
         cellRenderer: StructureCellRenderer,
         cellRendererParams: { onOpenModal: setModalSmiles },
         sortable: false,
@@ -175,13 +254,13 @@ export function PredictionResultsGrid({
           field: "solvent2_name",
           headerName: "Solvent 2",
           flex: 1,
-          minWidth: 130,
+          minWidth: 100,
           cellClass: "font-medium text-foreground",
         },
         {
           field: "solvent2_smiles",
-          headerName: "Structure",
-          width: 80,
+          headerName: "Solvent2 Structure",
+          width: 160,
           cellRenderer: StructureCellRenderer,
           cellRendererParams: { onOpenModal: setModalSmiles },
           sortable: false,
@@ -191,47 +270,28 @@ export function PredictionResultsGrid({
         },
         {
           field: "comp_1",
-          headerName: "Fraction 1",
-          width: 110,
+          headerName: "Fraction (Solvent1)",
+          width: 140,
           valueFormatter: (p: any) => p.value?.toFixed(2),
           cellClass: "text-center",
         },
         {
           field: "comp_2",
-          headerName: "Fraction 2",
-          width: 110,
+          headerName: "Fraction (Solvent2)",
+          width: 140,
           valueFormatter: (p: any) => p.value?.toFixed(2),
           cellClass: "text-center",
         }
       ]),
-      {
-        field: "temperature",
-        headerName: "Temp (K)",
-        width: 100,
-        valueFormatter: (p: any) => p.value?.toFixed(1),
-        cellClass: "text-center",
-      },
       ...(isPureMode ? [
         {
           field: "predicted_score",
-          headerName: "LogS (Predicted)",
+          headerName: "Predicted(logS)",
           width: 150,
           valueFormatter: (p: any) => p.value?.toFixed(4),
           cellClass: "text-center font-bold text-primary bg-primary/5",
-          sort: "desc" as const,
         }
-      ] : [
-        {
-          field: "__rank",
-          headerName: "Rank",
-          width: 120,
-          cellRenderer: RankCellRenderer,
-          headerComponent: RankHeaderComponent,
-          cellClass: "text-center",
-          comparator: (a: any, b: any) => (a ?? 0) - (b ?? 0),
-          sort: "asc" as const,
-        }
-      ])
+      ] : [])
     ];
     return cols;
   }, [isPureMode]);
@@ -274,7 +334,7 @@ export function PredictionResultsGrid({
       { header: "Fraction 1", key: "comp_1", width: 12 },
       { header: "Fraction 2", key: "comp_2", width: 12 },
       { header: "Temp (K)", key: "temperature", width: 12 },
-
+      { header: "Predicted Score", key: "predicted_score", width: 14 },
     ];
 
     // Style header row
@@ -483,6 +543,11 @@ export function PredictionResultsGrid({
           <h3 className="text-lg font-bold text-foreground">
             {isSweep ? "Ranking Complete" : "Prediction Result"}
           </h3>
+          {tempLabel && (
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-100 px-3 py-1 font-semibold text-yellow-800 text-xs">
+              {tempLabel}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">

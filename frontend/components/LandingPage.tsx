@@ -69,19 +69,19 @@ const steps = [
     id: 2,
     Icon: IconSolvent,
     title: "Solvents",
-    desc: "Choose or upload the binary solvent system to screen.",
+    desc: "Choose or upload the pure solvents and binary solvent systems to evaluate.",
   },
   {
     id: 3,
     Icon: IconValidate,
     title: "Validate",
-    desc: "We validate your input data and assess the model's domain of applicability for the submitted solvents.",
+    desc: "We validate your inputs and assess the model's domain of applicability for the selected solvent systems.",
   },
   {
     id: 4,
     Icon: IconPredict,
     title: "Rank",
-    desc: "Our model rank-orders binary solvent system candidates for your compound across mixture compositions.",
+    desc: "Our model ranks pure solvents and binary solvent systems, helping identify the most promising candidates for your compound across mixture compositions.",
   },
 ];
 
@@ -105,7 +105,7 @@ export default function LandingPage() {
 
         {/* Info Text */}
         <p className="max-w-3xl text-sm text-muted-foreground leading-relaxed">
-          SolviScope rank-orders binary solvent systems for organic compounds using a mixture-aware machine learning model. Designed to help researchers prioritize which systems to test — reducing experimental workload and accelerating the path to the right binary system for purification, crystallization, and formulation.
+          SolviScope ranks pure and binary solvent systems for organic compounds using a mixture-aware machine learning platform. Designed to help researchers prioritize the most promising solvent systems for testing, reducing experimental workload while accelerating purification, crystallization, and formulation workflows.
         </p>
 
         {/* CTA button */}

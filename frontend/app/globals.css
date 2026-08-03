@@ -64,6 +64,19 @@
     --tracking-normal: 0em;
   }
 
+  :root {
+    --solubility-excellent: #006400;
+    --solubility-excellent-foreground: #ffffff;
+    --solubility-good: #90ee90;
+    --solubility-good-foreground: #166534;
+    --solubility-moderate: #ffd700;
+    --solubility-moderate-foreground: #854d0e;
+    --solubility-poor: #ff8c00;
+    --solubility-poor-foreground: #9a3412;
+    --solubility-insoluble: #8b0000;
+    --solubility-insoluble-foreground: #ffffff;
+  }
+
   .dark {
     --background: oklch(0.1831 0.0309 263.3831);
     --foreground: oklch(0.9674 0.0013 286.3752);
@@ -419,4 +432,25 @@
 .dark .ag-theme-alpine .ag-paging-description,
 .dark .ag-theme-alpine .ag-paging-page-summary-panel {
   color: var(--muted-foreground);
+}
+
+/* Solubility legend swatches */
+.legend-solubility-excellent {
+  background-color: #006400;
+}
+
+.legend-solubility-good {
+  background-color: #90ee90;
+}
+
+.legend-solubility-moderate {
+  background-color: #ffd700;
+}
+
+.legend-solubility-poor {
+  background-color: #ff8c00;
+}
+
+.legend-solubility-insoluble {
+  background-color: #8b0000;
 }

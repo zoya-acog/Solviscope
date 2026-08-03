@@ -695,7 +695,7 @@ export function InputBar({
                       </div>
                     </td>
                     <td className="px-4 py-3 text-sm font-medium text-muted-foreground">
-                      {row.temp_C ? `${row.temp_C} °C` : "—"}
+                      {row.temp_C ? `${row.temp_C} K` : "—"}
                     </td>
                     <td className="px-4 py-3">
                       <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Pending</span>

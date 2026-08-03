@@ -107,7 +107,7 @@ export function ResultCard({
               {/* Temp block */}
               <div className="w-[100px] shrink-0 rounded-2xl bg-accent p-4 text-center flex flex-col justify-center">
                 <p className="text-[10px] font-semibold uppercase text-accent-foreground tracking-wide">Temp</p>
-                <p className="mt-2 text-xl font-bold text-accent-foreground">{row.temp_C != null ? `${row.temp_C}°C` : "-"}</p>
+                <p className="mt-2 text-xl font-bold text-accent-foreground">{row.temp_C != null ? `${row.temp_C} K` : "-"}</p>
               </div>
             </div>
 

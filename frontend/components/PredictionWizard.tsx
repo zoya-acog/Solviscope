@@ -69,6 +69,13 @@ const SOLVENT_PAIRS = [
   { id: "custom", label: "Custom (Enter SMILES manually)", s1: "", s2: "" }
 ];
 
+const FRACTION_PAIRS: Array<[number, number]> = [
+  [0.2, 0.8],
+  [0.4, 0.6],
+  [0.6, 0.4],
+  [0.8, 0.2],
+];
+
 /* ── Step definitions ── */
 const STEPS = [
   { id: 1, label: "Solute", sub: "Define solute & mixture type" },
@@ -546,13 +553,15 @@ export default function PredictionWizard() {
       } else {
         for (let i = 0; i < solvent1Smiles.length; i++) {
           for (let j = i + 1; j < solvent1Smiles.length; j++) {
-            rows.push({
-              formulationId: `Custom-${String(rows.length + 1).padStart(2, '0')}`,
-              smilesList: [soluteSmiles, solvent1Smiles[i], solvent1Smiles[j]],
-              temp_C: temperature || "298.15",
-              ratios: ["1.0", "0.5", "0.5"],
-              validity: "Validating" as const,
-            });
+            for (const [c1, c2] of FRACTION_PAIRS) {
+              rows.push({
+                formulationId: `Custom-${String(rows.length + 1).padStart(2, '0')}`,
+                smilesList: [soluteSmiles, solvent1Smiles[i], solvent1Smiles[j]],
+                temp_C: temperature || "298.15",
+                ratios: ["1.0", String(c1), String(c2)],
+                validity: "Validating" as const,
+              });
+            }
           }
         }
       }
@@ -1273,7 +1282,7 @@ export default function PredictionWizard() {
                     : "bg-background text-foreground hover:bg-accent/50"
                     }`}
                 >
-                  pure
+                  Pure
                 </button>
                 <button
                   type="button"
@@ -1283,7 +1292,7 @@ export default function PredictionWizard() {
                     : "bg-background text-foreground hover:bg-accent/50"
                     }`}
                 >
-                  binary
+                  Binary
                 </button>
               </div>
             </div>
@@ -1291,7 +1300,7 @@ export default function PredictionWizard() {
             <div className="flex flex-col gap-3">
               <div>
                 <h2 className="text-lg font-bold text-foreground">Compound Input</h2>
-                <p className="text-xs text-muted-foreground mt-1">Enter your compound to predict the rank {solventSystem === 'pure' ? 'pure' : 'binary'} solvent systems.</p>
+                <p className="text-xs text-muted-foreground mt-1">{solventSystem === 'pure' ? 'Enter the SMILES of your compound to rank pure solvents.' : 'Enter the SMILES of your compound to rank binary solvent systems.'}</p>
               </div>
 
               {/* SEGMENTED TAB TOGGLE */}
@@ -1318,27 +1327,6 @@ export default function PredictionWizard() {
                       Custom Input
                     </button>
                   </div>
-                {inputType === "default" && (
-                  <div className="flex shrink-0">
-                    {soluteSmiles !== "" ? (
-                      <button
-                        type="button"
-                        onClick={() => { setSoluteSmiles(""); setSoluteName(""); setIsSampleLoaded(false); }}
-                        className="rounded-lg border border-destructive/20 bg-background px-4 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/5 transition-colors"
-                      >
-                        Clear Input
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => { setSoluteSmiles("CC(=O)Nc1ccc(O)cc1"); setSoluteName("Paracetamol"); setIsSampleLoaded(true); }}
-                        className="rounded-lg border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
-                      >
-                        Try Sample
-                      </button>
-                    )}
-                  </div>
-                )}
                 {inputType === "custom" && (
                   <div className="flex shrink-0">
                     {(solventSystem === "pure"
@@ -1735,7 +1723,7 @@ export default function PredictionWizard() {
                           </td>
 
                           <td className="px-6 py-4 text-xs font-semibold text-muted-foreground whitespace-nowrap">
-                            {row.temp_C} °C
+                            {row.temp_C} K
                           </td>
 
                           <td className="px-6 py-4">

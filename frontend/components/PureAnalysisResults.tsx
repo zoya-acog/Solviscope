@@ -1,10 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import { ColDef } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
 import StructureModal from './StructureModal';
-import { CheckCircle2, FlaskConical, ThermometerSun, LayoutGrid, TableProperties } from 'lucide-react';
+import { CheckCircle2, LayoutGrid, TableProperties, ChevronLeft, ChevronRight, FileSpreadsheet, BarChart3, Loader2 } from 'lucide-react';
+import HeatmapGrid from './HeatmapGrid';
+import HeatmapGridDynamic from './HeatmapGridDynamic';
 
 interface SolventRanking {
   solvent_name: string;
@@ -58,25 +60,111 @@ const StructureCellRenderer = (props: any) => {
 export function PureAnalysisResults({ data }: Props) {
   const [modalSmiles, setModalSmiles] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'heatmap' | 'table'>('heatmap');
+  const [heatmapIndex, setHeatmapIndex] = useState(0);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const downloadExcel = useCallback(async () => {
+    if (!data.heatmap_data || data.heatmap_data.length === 0) return;
+    setIsDownloading(true);
+    try {
+      const ExcelJS = (await import('exceljs')).default;
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet('Solvent Predictions');
+
+      const temps = data.temperatures;
+      const excelColumns: { header: string; key: string; width: number }[] = [
+        { header: 'Solvent', key: 'solvent', width: 30 },
+      ];
+      temps.forEach((t) => {
+        excelColumns.push({ header: `${t}K LogS`, key: `${t}_logs`, width: 14 });
+        excelColumns.push({ header: `${t}K mg/mL`, key: `${t}_mg_ml`, width: 16 });
+      });
+
+      worksheet.columns = excelColumns;
+
+      const headerRow = worksheet.getRow(1);
+      headerRow.font = { bold: true, size: 11, color: { argb: 'FF374151' } };
+      headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFAFAFA' } };
+      headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
+      headerRow.height = 25;
+      headerRow.eachCell((cell) => {
+        cell.border = {
+          top: { style: 'thin', color: { argb: 'FFE5E7EB' } },
+          left: { style: 'thin', color: { argb: 'FFE5E7EB' } },
+          bottom: { style: 'thin', color: { argb: 'FFE5E7EB' } },
+          right: { style: 'thin', color: { argb: 'FFE5E7EB' } },
+        };
+      });
+
+      data.heatmap_data.forEach((row: any) => {
+        const rowData: Record<string, any> = { solvent: row.solvent };
+        temps.forEach((t) => {
+          const logs = row[t.toString()];
+          const mgMl = row[`${t}_mg_ml`];
+          rowData[`${t}_logs`] = logs != null ? Math.round(Number(logs) * 100) / 100 : '-';
+          rowData[`${t}_mg_ml`] = mgMl != null ? Math.round(Number(mgMl) * 100) / 100 : '-';
+        });
+        const excelRow = worksheet.addRow(rowData);
+        excelRow.height = 22;
+        excelRow.eachCell((cell) => {
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FFF3F4F6' } },
+            left: { style: 'thin', color: { argb: 'FFF3F4F6' } },
+            bottom: { style: 'thin', color: { argb: 'FFF3F4F6' } },
+            right: { style: 'thin', color: { argb: 'FFF3F4F6' } },
+          };
+          if (typeof cell.value === 'number') cell.numFmt = '0.00';
+        });
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'solvent_predictions.xlsx');
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error generating Excel file:', error);
+      alert('Failed to generate Excel file. Please try again.');
+    } finally {
+      setIsDownloading(false);
+    }
+  }, [data.heatmap_data, data.temperatures]);
+
+  const heatmaps = [
+    { label: "Solubility Heatmap (Static)", desc: "Absolute solubility across temperature ranges.", component: HeatmapGrid },
+    { label: "Solubility Heatmap (Dynamic)", desc: "Relative solubility gradient.", component: HeatmapGridDynamic },
+  ];
 
   const columnDefs = useMemo<ColDef[]>(() => [
     {
       field: "rank",
       headerName: "Rank",
       width: 80,
+      minWidth: 80,
+      flex: 4,
       cellClass: "font-bold text-center",
     },
     {
       field: "solvent_name",
       headerName: "Solvent",
-      flex: 1,
-      minWidth: 150,
+      width: 180,
+      minWidth: 180,
+      flex: 9,
       cellClass: "font-medium text-foreground",
     },
     {
       field: "solvent_smiles",
-      headerName: "Structure",
+      headerName: "Solvent Structure",
       width: 100,
+      minWidth: 100,
+      flex: 5,
       cellRenderer: StructureCellRenderer,
       cellRendererParams: { onOpenModal: setModalSmiles },
       sortable: false,
@@ -85,17 +173,12 @@ export function PureAnalysisResults({ data }: Props) {
     },
     {
       field: "predicted_logs",
-      headerName: "LogS",
+      headerName: "Predicted(logS)",
       width: 120,
+      minWidth: 120,
+      flex: 6,
       valueFormatter: (p) => p.value?.toFixed(4),
       cellClass: "text-center font-semibold text-primary",
-    },
-    {
-      field: "solubility_mg_ml",
-      headerName: "Solubility (mg/mL)",
-      width: 160,
-      valueFormatter: (p) => p.value?.toFixed(2),
-      cellClass: "text-center",
     },
   ], []);
 
@@ -106,100 +189,132 @@ export function PureAnalysisResults({ data }: Props) {
   }), []);
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-background">
-      {/* ── HEADER ── */}
-      <div className="flex shrink-0 items-center justify-between border-b border-border bg-card px-6 py-4 shadow-sm z-10">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 shadow-inner">
-            <CheckCircle2 className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-foreground tracking-tight">Pure Solvent Analysis</h2>
-            <div className="flex items-center gap-3 text-sm text-muted-foreground mt-0.5">
-              <span className="flex items-center gap-1">
-                <FlaskConical className="h-3.5 w-3.5" />
-                {data.solute_name || 'Compound'}
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1 font-mono">
-                <ThermometerSun className="h-3.5 w-3.5" />
-                {data.ranking_temperature_k} K
-              </span>
-            </div>
+    <div className="flex flex-col h-full bg-background">
+      {/* ── CONTENT (scrollable) ── */}
+      <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-6 bg-accent/10">
+        {/* ── View Toggle ── */}
+        <div className="flex items-center justify-center">
+          <div className="inline-flex items-center bg-muted p-1 rounded-lg border border-border">
+            <button
+              onClick={() => setViewMode('heatmap')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                viewMode === 'heatmap' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <LayoutGrid className="w-4 h-4" />
+              Heatmap
+            </button>
+            <button
+              onClick={() => setViewMode('table')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                viewMode === 'table' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <TableProperties className="w-4 h-4" />
+              Table
+            </button>
           </div>
         </div>
-        <div className="flex items-center bg-muted p-1 rounded-lg border border-border">
-          <button
-            onClick={() => setViewMode('heatmap')}
-            className={`flex items-center justify-center p-2 rounded-md transition-colors ${viewMode === 'heatmap' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
-            title="Heatmap View"
-          >
-            <LayoutGrid className="w-5 h-5" />
-          </button>
-          <button
-            onClick={() => setViewMode('table')}
-            className={`flex items-center justify-center p-2 rounded-md transition-colors ${viewMode === 'table' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
-            title="Table View"
-          >
-            <TableProperties className="w-5 h-5" />
-          </button>
-        </div>
-      </div>
-
-      {/* ── CONTENT ── */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-8 bg-accent/10">
         
         {/* RANKINGS GRID */}
         {viewMode === 'table' && (
           <div className="flex flex-col gap-3">
-            <div>
-              <h3 className="text-lg font-bold text-foreground">Top Solvents</h3>
-              <p className="text-xs text-muted-foreground">Ranked by predicted LogS at {data.ranking_temperature_k}K.</p>
+            {/* ── Summary Stats Bar ── */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-bold text-foreground">Ranking Complete</h3>
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-100 px-3 py-1 font-semibold text-yellow-800 text-xs">
+                  {data.ranking_temperature_k} K
+                </span>
+              </div>
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 font-semibold text-primary">
+                  <BarChart3 className="h-3.5 w-3.5" />
+                  {data.rankings.length} solvents evaluated
+                </span>
+                <button
+                  onClick={downloadExcel}
+                  disabled={isDownloading || data.rankings.length === 0}
+                  className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-accent transition-colors disabled:opacity-50"
+                >
+                  {isDownloading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <FileSpreadsheet className="h-3.5 w-3.5" />
+                  )}
+                  Excel
+                </button>
+              </div>
             </div>
-            
-            <div className="ag-theme-alpine w-full h-[400px] rounded-xl overflow-hidden border border-border shadow-sm">
-              <AgGridReact
-                rowData={data.rankings}
-                columnDefs={columnDefs}
-                defaultColDef={defaultColDef}
-                rowHeight={60}
-                headerHeight={48}
-                animateRows={true}
-              />
+
+            <div className="min-h-[400px] overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+              <div className="ag-theme-alpine h-[400px] w-full">
+                <AgGridReact
+                  rowData={data.rankings}
+                  columnDefs={columnDefs}
+                  defaultColDef={defaultColDef}
+                  rowHeight={60}
+                  headerHeight={48}
+                  animateRows={true}
+                  pagination={true}
+                  paginationPageSize={20}
+                  paginationPageSizeSelector={[10, 20, 50, 100]}
+                  domLayout="normal"
+                />
+              </div>
             </div>
           </div>
         )}
 
         {/* HEATMAPS */}
         {viewMode === 'heatmap' && (
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-            <div className="flex flex-col gap-3">
-              <div>
-                <h3 className="text-lg font-bold text-foreground">Solubility Heatmap (Static)</h3>
-                <p className="text-xs text-muted-foreground">Absolute solubility across temperature ranges.</p>
+          <div className="flex items-center justify-center gap-4">
+            <button
+              onClick={() => setHeatmapIndex((i) => (i > 0 ? i - 1 : heatmaps.length - 1))}
+              className="flex items-center justify-center w-10 h-10 rounded-full border border-border bg-card hover:bg-accent transition-colors shadow-sm shrink-0"
+              title="Previous heatmap"
+            >
+              <ChevronLeft className="w-5 h-5 text-foreground" />
+            </button>
+
+            <div className="flex flex-col gap-3 flex-1 max-w-full">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-bold text-foreground">{heatmaps[heatmapIndex].label}</h3>
+                  <p className="text-xs text-muted-foreground">{heatmaps[heatmapIndex].desc}</p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {heatmaps.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setHeatmapIndex(i)}
+                      className={`w-2 h-2 rounded-full transition-all ${
+                        i === heatmapIndex
+                          ? 'bg-primary w-4'
+                          : 'bg-muted-foreground/30 hover:bg-muted-foreground/50'
+                      }`}
+                      title={`View ${heatmaps[i].label}`}
+                    />
+                  ))}
+                </div>
               </div>
-              <div className="rounded-xl border border-border bg-card p-4 shadow-sm h-fit">
-                <img 
-                  src={`data:image/png;base64,${data.static_heatmap_base64}`} 
-                  alt="Static Heatmap" 
-                  className="w-full h-auto object-contain rounded-md"
-                />
+              <div className="rounded-xl border border-border bg-card p-4 shadow-sm h-fit overflow-auto">
+                {heatmapIndex === 0 ? (
+                  <HeatmapGrid results={data} temperatures={data.temperatures} />
+                ) : (
+                  <HeatmapGridDynamic results={data} temperatures={data.temperatures} />
+                )}
               </div>
             </div>
 
-            <div className="flex flex-col gap-3">
-              <div>
-                <h3 className="text-lg font-bold text-foreground">Solubility Heatmap (Dynamic)</h3>
-                <p className="text-xs text-muted-foreground">Relative solubility gradient.</p>
-              </div>
-              <div className="rounded-xl border border-border bg-card p-4 shadow-sm h-fit">
-                <img 
-                  src={`data:image/png;base64,${data.dynamic_heatmap_base64}`} 
-                  alt="Dynamic Heatmap" 
-                  className="w-full h-auto object-contain rounded-md"
-                />
-              </div>
-            </div>
+            <button
+              onClick={() => setHeatmapIndex((i) => (i < heatmaps.length - 1 ? i + 1 : 0))}
+              className="flex items-center justify-center w-10 h-10 rounded-full border border-border bg-card hover:bg-accent transition-colors shadow-sm shrink-0"
+              title="Next heatmap"
+            >
+              <ChevronRight className="w-5 h-5 text-foreground" />
+            </button>
           </div>
         )}
       </div>
