@@ -454,3 +454,15 @@
 .legend-solubility-insoluble {
   background-color: #8b0000;
 }
+
+.ag-theme-alpine.solviscope-no-row-hover,
+.ag-theme-alpine-dark.solviscope-no-row-hover {
+  --ag-row-hover-color: transparent;
+}
+
+.ag-theme-alpine.solviscope-no-row-hover .ag-row,
+.ag-theme-alpine-dark.solviscope-no-row-hover .ag-row {
+  background-color: var(--row-bg, var(--ag-background-color)) !important;
+  color: var(--row-fg, inherit) !important;
+}
+

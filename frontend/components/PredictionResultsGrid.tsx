@@ -22,6 +22,8 @@ import {
   ChevronsUpDown,
 } from "lucide-react";
 import { prefetchStructureImage } from "@/utils/prediction";
+import { getSolubilityInfo } from "@/utils/heatmapColors";
+import { SolubilityLegend } from "@/components/SolubilityLegend";
 import StructureModal from "@/components/StructureModal";
 import {
   Tooltip,
@@ -236,7 +238,7 @@ export function PredictionResultsGrid({
         headerName: isPureMode ? "Solvent" : "Solvent 1",
         flex: 1,
         minWidth: 100,
-        cellClass: "font-medium text-foreground",
+        cellClass: isPureMode ? "font-medium" : "font-medium text-foreground",
       },
       {
         field: "solvent1_smiles",
@@ -250,6 +252,13 @@ export function PredictionResultsGrid({
         cellClass: "text-center",
       },
       ...(isPureMode ? [] : [
+        {
+          field: "comp_1",
+          headerName: "Fraction (Solvent1)",
+          width: 140,
+          valueFormatter: (p: any) => p.value?.toFixed(2),
+          cellClass: "text-center",
+        },
         {
           field: "solvent2_name",
           headerName: "Solvent 2",
@@ -269,13 +278,6 @@ export function PredictionResultsGrid({
           cellClass: "text-center",
         },
         {
-          field: "comp_1",
-          headerName: "Fraction (Solvent1)",
-          width: 140,
-          valueFormatter: (p: any) => p.value?.toFixed(2),
-          cellClass: "text-center",
-        },
-        {
           field: "comp_2",
           headerName: "Fraction (Solvent2)",
           width: 140,
@@ -289,7 +291,7 @@ export function PredictionResultsGrid({
           headerName: "Predicted(logS)",
           width: 150,
           valueFormatter: (p: any) => p.value?.toFixed(4),
-          cellClass: "text-center font-bold text-primary bg-primary/5",
+          cellClass: "text-center font-bold",
         }
       ] : [])
     ];
@@ -316,6 +318,23 @@ export function PredictionResultsGrid({
   const onFirstDataRendered = useCallback((params: any) => {
     params.api.sizeColumnsToFit();
   }, []);
+
+  // ── Row styling (pure mode only: predicted_score is logS) ────────────────
+  const getRowStyle = useCallback(
+    (params: any) => {
+      if (!isPureMode) return undefined;
+      const score = params.data?.predicted_score;
+      if (score == null || Number.isNaN(Number(score))) return undefined;
+      const info = getSolubilityInfo(Number(score));
+      return {
+        backgroundColor: info.color,
+        color: info.textColor,
+        "--row-bg": info.color,
+        "--row-fg": info.textColor,
+      } as any;
+    },
+    [isPureMode]
+  );
 
   // ── Export Excel ─────────────────────────────────────────────────────────
   const exportExcel = async () => {
@@ -579,8 +598,14 @@ export function PredictionResultsGrid({
       </div>
 
       {/* ── AG Grid ──────────────────────────────────────────────────────── */}
+      {isPureMode && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SolubilityLegend />
+        </div>
+      )}
+
       <div
-        className="ag-theme-alpine flex-1 min-h-0 rounded-xl overflow-hidden"
+        className={`ag-theme-alpine flex-1 min-h-0 rounded-xl overflow-hidden${isPureMode ? " solviscope-no-row-hover" : ""}`}
       >
         <AgGridReact
           rowData={rowData}
@@ -601,6 +626,7 @@ export function PredictionResultsGrid({
           suppressExcelExport={false}
           getRowId={(params) => JSON.stringify(params.data)}
           // Styling
+          getRowStyle={getRowStyle}
           rowHeight={64}
           headerHeight={44}
         />

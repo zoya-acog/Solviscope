@@ -7,6 +7,8 @@ import StructureModal from './StructureModal';
 import { CheckCircle2, LayoutGrid, TableProperties, ChevronLeft, ChevronRight, FileSpreadsheet, BarChart3, Loader2 } from 'lucide-react';
 import HeatmapGrid from './HeatmapGrid';
 import HeatmapGridDynamic from './HeatmapGridDynamic';
+import { SolubilityLegend } from './SolubilityLegend';
+import { getSolubilityInfo } from '@/utils/heatmapColors';
 
 interface SolventRanking {
   solvent_name: string;
@@ -157,7 +159,7 @@ export function PureAnalysisResults({ data }: Props) {
       width: 180,
       minWidth: 180,
       flex: 9,
-      cellClass: "font-medium text-foreground",
+      cellClass: "font-medium",
     },
     {
       field: "solvent_smiles",
@@ -178,7 +180,7 @@ export function PureAnalysisResults({ data }: Props) {
       minWidth: 120,
       flex: 6,
       valueFormatter: (p) => p.value?.toFixed(4),
-      cellClass: "text-center font-semibold text-primary",
+      cellClass: "text-center font-semibold",
     },
   ], []);
 
@@ -187,6 +189,18 @@ export function PureAnalysisResults({ data }: Props) {
     sortable: true,
     filter: true,
   }), []);
+
+  const getRowStyle = useCallback((params: any) => {
+    const logS = params.data?.predicted_logs;
+    if (logS == null || Number.isNaN(Number(logS))) return undefined;
+    const info = getSolubilityInfo(Number(logS));
+    return {
+      backgroundColor: info.color,
+      color: info.textColor,
+      "--row-bg": info.color,
+      "--row-fg": info.textColor,
+    } as any;
+  }, []);
 
   return (
     <div className="flex flex-col h-full bg-background">
@@ -227,6 +241,9 @@ export function PureAnalysisResults({ data }: Props) {
                 <span className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-100 px-3 py-1 font-semibold text-yellow-800 text-xs">
                   {data.ranking_temperature_k} K
                 </span>
+                <div className="ml-1 hidden lg:flex">
+                  <SolubilityLegend />
+                </div>
               </div>
               <div className="flex items-center gap-3 flex-wrap">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 font-semibold text-primary">
@@ -249,11 +266,12 @@ export function PureAnalysisResults({ data }: Props) {
             </div>
 
             <div className="min-h-[400px] overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-              <div className="ag-theme-alpine h-[400px] w-full">
+              <div className="ag-theme-alpine solviscope-no-row-hover h-[400px] w-full">
                 <AgGridReact
                   rowData={data.rankings}
                   columnDefs={columnDefs}
                   defaultColDef={defaultColDef}
+                  getRowStyle={getRowStyle}
                   rowHeight={60}
                   headerHeight={48}
                   animateRows={true}
