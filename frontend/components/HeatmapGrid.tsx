@@ -70,6 +70,14 @@ export default function HeatmapGrid({
   const cellSize = 30;
   const heatmapData = results.heatmap_data;
 
+  const soluteLabel =
+    results?.solute_name?.trim() ||
+    (results?.solute_smiles
+      ? results.solute_smiles.length > 40
+        ? `${results.solute_smiles.slice(0, 40)}...`
+        : results.solute_smiles
+      : "");
+
   const legendCategories = [
     {
       label: "Excellent",
@@ -106,7 +114,7 @@ export default function HeatmapGrid({
             Predicted solubility in different solvents across temperature
           </h3>
           <p className="text-xs text-muted-foreground mt-1">
-            Solute: {results?.solute_name}
+            Solute: {soluteLabel}
           </p>
         </div>
 

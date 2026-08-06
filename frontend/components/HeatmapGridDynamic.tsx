@@ -81,6 +81,14 @@ export default function HeatmapGridDynamic({
   const cellSize = 30;
   const heatmapData = results.heatmap_data;
 
+  const soluteLabel =
+    results?.solute_name?.trim() ||
+    (results?.solute_smiles
+      ? results.solute_smiles.length > 40
+        ? `${results.solute_smiles.slice(0, 40)}...`
+        : results.solute_smiles
+      : "");
+
   const { minValue, maxValue } = useMemo(() => {
     let min = Infinity;
     let max = -Infinity;
@@ -149,7 +157,7 @@ export default function HeatmapGridDynamic({
             (Dynamic Scale)
           </h3>
           <p className="text-xs text-muted-foreground mt-1">
-            Solute: {results?.solute_name}
+            Solute: {soluteLabel}
           </p>
         </div>
 

@@ -63,25 +63,25 @@ const steps = [
     id: 1,
     Icon: IconSolute,
     title: "Solute",
-    desc: "Enter the SMILES of your compound of interest.",
+    desc: "Enter the compound of your interest.",
   },
   {
     id: 2,
     Icon: IconSolvent,
     title: "Solvents",
-    desc: "Choose or upload the pure solvents and binary solvent systems to evaluate.",
+    desc: "Select the pure and binary solvent systems to evaluate.",
   },
   {
     id: 3,
     Icon: IconValidate,
     title: "Validate",
-    desc: "We validate your inputs and assess the model's domain of applicability for the selected solvent systems.",
+    desc: "We validate your inputs and selected solvent systems.",
   },
   {
     id: 4,
     Icon: IconPredict,
     title: "Rank",
-    desc: "Our model ranks pure solvents and binary solvent systems, helping identify the most promising candidates for your compound across mixture compositions.",
+    desc: "Our model ranks pure and binary solvent systems based on the predicted solubility",
   },
 ];
 
@@ -97,15 +97,15 @@ export default function LandingPage() {
       <section className="flex flex-col items-center justify-center px-6 pb-6 pt-10 text-center">
         {/* Title */}
         <h1 className="mb-2 text-4xl font-black tracking-tight text-foreground md:text-5xl">
-          SOLVISCOPE
+          SolviScope
         </h1>
         <p className="mb-4 text-lg font-semibold text-muted-foreground">
-          Pure + Binary Solvent System Ranking Platform
+          In-Silico Pure & Binary Solvent Screening Platform
         </p>
 
         {/* Info Text */}
         <p className="max-w-3xl text-sm text-muted-foreground leading-relaxed">
-          SolviScope ranks pure and binary solvent systems for organic compounds using a mixture-aware machine learning platform. Designed to help researchers prioritize the most promising solvent systems for testing, reducing experimental workload while accelerating purification, crystallization, and formulation workflows.
+          SolviScope evaluates solute solubility across pure solvents and binary mixture space. Identify top solvent candidates, explore co-solvency synergy, and design effective crystallization pairs to accelerate process development.
         </p>
 
         {/* CTA button */}

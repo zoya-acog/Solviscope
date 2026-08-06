@@ -3,7 +3,7 @@ import LandingPage from "@/components/LandingPage";
 import Link from "next/link";
 
 export const metadata = {
-  title: "SolviScope | Pure + Binary Solvent System Ranking Platform",
+  title: "SolviScope | In-Silico Pure & Binary Solvent Screening Platform",
   description:
     "Rank-order binary solvent systems for organic compounds using mixture-aware machine learning.",
 };

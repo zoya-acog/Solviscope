@@ -140,8 +140,8 @@ export function PureAnalysisResults({ data }: Props) {
   }, [data.heatmap_data, data.temperatures]);
 
   const heatmaps = [
-    { label: "Solubility Heatmap (Static)", desc: "Absolute solubility across temperature ranges.", component: HeatmapGrid },
-    { label: "Solubility Heatmap (Dynamic)", desc: "Relative solubility gradient.", component: HeatmapGridDynamic },
+    { label: "Solubility Heatmap (1/2)", desc: "Absolute solubility across temperature ranges.", component: HeatmapGrid },
+    { label: "Solubility Heatmap (2/2)", desc: "Relative solubility gradient.", component: HeatmapGridDynamic },
   ];
 
   const columnDefs = useMemo<ColDef[]>(() => [
@@ -179,7 +179,7 @@ export function PureAnalysisResults({ data }: Props) {
       width: 120,
       minWidth: 120,
       flex: 6,
-      valueFormatter: (p) => p.value?.toFixed(4),
+      valueFormatter: (p) => p.value?.toFixed(2),
       cellClass: "text-center font-semibold",
     },
   ], []);

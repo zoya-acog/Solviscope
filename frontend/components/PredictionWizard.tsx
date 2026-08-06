@@ -41,7 +41,7 @@ export const SOLVENTS = [
   { id: "dmso", label: "DMSO", smiles: "CS(=O)C" },
 ];
 
-const CUSTOM_SOLVENTS = [
+export const CUSTOM_SOLVENTS = [
   { id: "water", label: "Water", smiles: "O" },
   { id: "dmso", label: "DMSO", smiles: "CS(=O)C" },
   { id: "dmf", label: "DMF", smiles: "CN(C)C=O" },
@@ -78,8 +78,8 @@ const FRACTION_PAIRS: Array<[number, number]> = [
 
 /* ── Step definitions ── */
 const STEPS = [
-  { id: 1, label: "Solute", sub: "Define solute & mixture type" },
-  { id: 2, label: "Solvent", sub: "Upload your solvents" },
+  { id: 1, label: "Solute", sub: "Input solute molecule" },
+  { id: 2, label: "Solvent", sub: "Input solvents - pure and binary mixtures" },
   { id: 3, label: "Validate", sub: "Review and validate input" },
   { id: 4, label: "Rank", sub: "Explore ranked solvent systems" },
 ];
@@ -96,6 +96,10 @@ const MODELS = [
   { value: "transformer", label: "Model A (Recommended)", desc: "Transformer-based foundational model" },
   { value: "handcrafted", label: "Model B", desc: "1D, 2D and 3D cheminformatics features-based model" },
 ];
+
+/* ── Try Sample autofill ── */
+const SAMPLE_SOLUTE_SMILES = "CC[C@H](C)[C@@H]1[C@H](CC[C@@]2(O1)C[C@@H]3C[C@H](O2)C/C=C(/[C@H]([C@H](/C=C/C=C/4\\CO[C@H]5[C@@]4([C@@H](C=C([C@H]5O)C)C(=O)O3)O)C)O[C@H]6C[C@@H]([C@H]([C@@H](O6)C)O[C@H]7C[C@@H]([C@H]([C@@H](O7)C)O)OC)OC)\\C)C";
+const SAMPLE_SOLUTE_NAME = "Ivermectin";
 
 interface UnifiedComponent {
   id: string;
@@ -286,7 +290,7 @@ export default function PredictionWizard() {
   const [modelType, setModelType] = useState("transformer");
 
   const [inputType, setInputType] = useState<"default" | "csv" | "custom" | "single">("default");
-  const [solventSystem, setSolventSystem] = useState<"pure" | "binary">("binary");
+  const [solventSystem, setSolventSystem] = useState<"pure" | "binary">("pure");
 
   // Custom Input State
   const [soluteSmiles, setSoluteSmiles] = useState("");
@@ -1137,13 +1141,13 @@ export default function PredictionWizard() {
         <StepBar current={1} onStepClick={setStep} />
         <div className="mx-auto w-full max-w-5xl px-6 py-4 space-y-6">
           <div className="space-y-1">
-            <h2 className="text-2xl font-extrabold tracking-tight text-foreground">Solute Setup</h2>
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground">Solute input</h2>
             <p className="text-sm font-medium text-muted-foreground">
-              Define your solute and choose your solvent system.
+              Input the solute by either entering its SMILES or by drawing the molecule
             </p>
           </div>
 
-          <div className="flex flex-col gap-8 max-w-2xl mx-auto mt-6">
+          <div className="flex flex-col gap-5 max-w-2xl mx-auto mt-2">
 
             {/* Top: SMILES Input */}
             <div className={`flex flex-col space-y-3 transition-all ${activeInputMode === "drawn" ? "opacity-40 pointer-events-none blur-[1px]" : ""}`}>
@@ -1164,7 +1168,8 @@ export default function PredictionWizard() {
                   <button
                     type="button"
                     onClick={() => {
-                      setSoluteSmiles("CC(=O)Nc1ccc(O)cc1");
+                      setSoluteSmiles(SAMPLE_SOLUTE_SMILES);
+                      setSoluteName(SAMPLE_SOLUTE_NAME);
                       setActiveInputMode("manual");
                     }}
                     className="text-[11px] font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-wider"
@@ -1187,8 +1192,29 @@ export default function PredictionWizard() {
               />
             </div>
 
+            {/* Solute Name (optional) */}
+            <div className="flex flex-col space-y-2">
+              <div className="flex items-center justify-between">
+                <label htmlFor="solute-name" className="text-sm font-bold text-foreground">
+                  Solute Name
+                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider ml-1.5">(optional)</span>
+                </label>
+              </div>
+              <input
+                id="solute-name"
+                type="text"
+                value={soluteName}
+                onChange={(e) => setSoluteName(e.target.value)}
+                placeholder="e.g. Acetaminophen"
+                className="w-full rounded-xl border border-border/80 bg-card px-4 py-3 text-sm focus:border-primary/60 focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all shadow-sm"
+              />
+              <p className="text-[11px] text-muted-foreground">
+                Used as the solute label in the output section. Falls back to the SMILES string if left empty.
+              </p>
+            </div>
+
             {/* Divider */}
-            <div className="relative flex items-center py-2">
+            <div className="relative flex items-center py-1">
               <div className="flex-grow border-t border-border/60"></div>
               <span className="shrink-0 mx-4 text-[10px] font-extrabold text-muted-foreground uppercase bg-accent/40 px-3 py-1 rounded-full border border-border/50 shadow-sm tracking-widest">
                 OR
@@ -1216,6 +1242,7 @@ export default function PredictionWizard() {
                     type="button"
                     onClick={() => {
                       setSoluteSmiles("CC(=O)Nc1ccc(O)cc1");
+                      setSoluteName("");
                       setActiveInputMode("drawn");
                     }}
                     className="text-[11px] font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-wider"
@@ -1224,9 +1251,9 @@ export default function PredictionWizard() {
                   </button>
                 )}
               </div>
-              <div className="bg-white border border-border/80 rounded-xl overflow-hidden p-1.5 shadow-sm min-h-[300px] flex">
+              <div className="bg-white border border-border/80 rounded-xl overflow-hidden p-1.5 shadow-sm min-h-[240px] flex">
                 <JsmeEditor
-                  height="300px"
+                  height="240px"
                   width="100%"
                   onChange={(smiles) => {
                     setSoluteSmiles(smiles);
@@ -1240,7 +1267,7 @@ export default function PredictionWizard() {
           </div>
 
 
-          <div className="flex items-center justify-end pt-2 pb-4">
+          <div className="sticky bottom-0 z-10 flex items-center justify-end pt-2 pb-4 bg-accent/20">
             <button
               type="button"
               disabled={soluteSmiles.trim() === ""}
@@ -1299,7 +1326,7 @@ export default function PredictionWizard() {
 
             <div className="flex flex-col gap-3">
               <div>
-                <h2 className="text-lg font-bold text-foreground">Compound Input</h2>
+                <h2 className="text-lg font-bold text-foreground">Select solvents</h2>
                 <p className="text-xs text-muted-foreground mt-1">{solventSystem === 'pure' ? 'Enter the SMILES of your compound to rank pure solvents.' : 'Enter the SMILES of your compound to rank binary solvent systems.'}</p>
               </div>
 
@@ -1314,7 +1341,7 @@ export default function PredictionWizard() {
                         ? "bg-primary text-primary-foreground shadow-sm"
                         : "text-muted-foreground hover:text-foreground"}`}
                   >
-                      Default Input
+                      Default
                     </button>
                     <button
                       type="button"
@@ -1324,7 +1351,7 @@ export default function PredictionWizard() {
                           ? "bg-primary text-primary-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground"}`}
                     >
-                      Custom Input
+                      Custom
                     </button>
                   </div>
                 {inputType === "custom" && (
@@ -1415,7 +1442,7 @@ export default function PredictionWizard() {
                     <button
                       type="button"
                       onClick={() => {
-                        const availableOptions = (solventSystem === "pure" ? CUSTOM_SOLVENTS : SOLVENTS).map(s => s.smiles);
+                        const availableOptions = CUSTOM_SOLVENTS.map(s => s.smiles);
                         if (solvent1Smiles.length === availableOptions.length) {
                           setSolvent1Smiles([]);
                         } else {
@@ -1424,11 +1451,11 @@ export default function PredictionWizard() {
                       }}
                       className="text-[10px] text-primary font-semibold hover:underline bg-primary/10 px-2 py-0.5 rounded"
                     >
-                      {solvent1Smiles.length === (solventSystem === "pure" ? CUSTOM_SOLVENTS : SOLVENTS).length ? "Clear all" : "Select all"}
+                      {solvent1Smiles.length === CUSTOM_SOLVENTS.length ? "Clear all" : "Select all"}
                     </button>
                   </div>
                   <MultiSelectDropdown
-                    options={(solventSystem === "pure" ? CUSTOM_SOLVENTS : SOLVENTS).map(s => ({ label: s.label, value: s.smiles }))}
+                    options={CUSTOM_SOLVENTS.map(s => ({ label: s.label, value: s.smiles }))}
                     selectedValues={solvent1Smiles}
                     onChange={setSolvent1Smiles}
                     placeholder={solventSystem === "pure" ? "Select a solvent..." : "Select 2 or more solvents..."}
@@ -1441,7 +1468,7 @@ export default function PredictionWizard() {
                   <label className="text-xs font-bold text-foreground">Temperature (K) <span className="text-destructive">*</span></label>
                   <input
                     type="number"
-                    step="0.1"
+                    step="1"
                     value={temperature}
                     onChange={(e) => setTemperature(e.target.value)}
                     placeholder="e.g. 298.15"
@@ -1530,22 +1557,14 @@ export default function PredictionWizard() {
                   <tr>
                     {inputType === "default" && solventSystem === "binary" ? (
                       <>
-                        <th className="px-6 py-3.5 w-32">Job ID</th>
                         <th className="px-6 py-3.5">Solute</th>
                         <th className="px-6 py-3.5 w-48">Solute Structure</th>
-                        <th className="px-6 py-3.5">Solvent Matrix</th>
+                        <th className="px-6 py-3.5" colSpan={2}>Solvent Matrix</th>
                         <th className="px-6 py-3.5 w-32">Temp</th>
                         <th className="px-6 py-3.5 w-32">Validity</th>
                       </>
                     ) : (
                       <>
-                        {method === "binary" ? (
-                          <th className="px-6 py-3.5 w-32">Mixture ID</th>
-                        ) : method === "unified" ? (
-                          <th className="px-6 py-3.5 w-32">Mixture IDs</th>
-                        ) : (
-                          <th className="px-6 py-3.5 w-32">ID</th>
-                        )}
                         <th className="px-6 py-3.5">Solute</th>
                         <th className="px-6 py-3.5 w-24">Solute Structure</th>
                         <th className="px-6 py-3.5">Solvents & Mole Fractions</th>
@@ -1561,9 +1580,6 @@ export default function PredictionWizard() {
                     <tr key={row.formulationId} className="hover:bg-accent/40 transition-colors">
                       {inputType === "default" ? (
                         <>
-                          <td className="px-6 py-4 font-mono font-medium text-foreground">
-                            Sweep-01
-                          </td>
                           <td className="px-6 py-4">
                             <div className="flex flex-col gap-1">
                               {soluteName && <span className="font-bold text-sm text-foreground">{soluteName}</span>}
@@ -1657,16 +1673,6 @@ export default function PredictionWizard() {
                         </>
                       ) : (
                         <>
-                          {method === "binary" ? (
-                            <td className="px-6 py-4 font-mono font-medium text-foreground">
-                              {row.pairId && row.mixtureId ? `${row.pairId}${row.mixtureId}` : row.formulationId}
-                            </td>
-                          ) : (
-                            <td className="px-6 py-4 font-mono font-medium text-foreground">
-                              {row.formulationId}
-                            </td>
-                          )}
-
                           <td className="px-6 py-4">
                             <div className="flex flex-col gap-1">
                               {row.smilesList[0] ? (
@@ -1749,7 +1755,7 @@ export default function PredictionWizard() {
 
                   {validatedRows.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="text-center py-8 text-xs text-muted-foreground">
+                      <td colSpan={6} className="text-center py-8 text-xs text-muted-foreground">
                         No rows available. Please provide input data in Step 1.
                       </td>
                     </tr>
@@ -1867,7 +1873,7 @@ export default function PredictionWizard() {
       <div className="flex h-full flex-col overflow-hidden bg-accent/20">
         <StepBar current={4} onStepClick={setStep} />
         <div className="flex-1 min-h-0 mx-auto w-full px-6 py-4">
-          <PredictionResultsLoader inputType={inputType} solventSystem={solventSystem} soluteSmiles={soluteSmiles} solvent1Smiles={solvent1Smiles} solvent2Smiles={solvent2Smiles} comp1={comp1} temperature={temperature} validatedRows={validatedRows} />
+          <PredictionResultsLoader inputType={inputType} solventSystem={solventSystem} soluteSmiles={soluteSmiles} solvent1Smiles={solvent1Smiles} solvent2Smiles={solvent2Smiles} comp1={comp1} temperature={temperature} validatedRows={validatedRows} soluteName={soluteName} />
         </div>
       </div>
     );

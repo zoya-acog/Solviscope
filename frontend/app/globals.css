@@ -289,6 +289,7 @@
 
 .ag-theme-alpine .ag-header-cell-label {
   gap: 6px;
+  justify-content: center;
 }
 
 /* Fix filter icon overlapping with filter text input */
@@ -464,5 +465,27 @@
 .ag-theme-alpine-dark.solviscope-no-row-hover .ag-row {
   background-color: var(--row-bg, var(--ag-background-color)) !important;
   color: var(--row-fg, inherit) !important;
+}
+
+/* Keep color-coded rows stable on hover / selection */
+.ag-theme-alpine.solviscope-no-row-hover .ag-row.ag-row-hover,
+.ag-theme-alpine-dark.solviscope-no-row-hover .ag-row.ag-row-hover,
+.ag-theme-alpine.solviscope-no-row-hover .ag-row.ag-row-selected,
+.ag-theme-alpine-dark.solviscope-no-row-hover .ag-row.ag-row-selected,
+.ag-theme-alpine.solviscope-no-row-hover .ag-row:hover,
+.ag-theme-alpine-dark.solviscope-no-row-hover .ag-row:hover {
+  background-color: var(--row-bg, var(--ag-background-color)) !important;
+  color: var(--row-fg, inherit) !important;
+}
+
+/* Cell text follows the row text color (keeps dark-green/insoluble rows legible) */
+.ag-theme-alpine.solviscope-no-row-hover .ag-row .ag-cell,
+.ag-theme-alpine-dark.solviscope-no-row-hover .ag-row .ag-cell {
+  color: inherit !important;
+}
+
+.ag-theme-alpine.solviscope-no-row-hover .ag-row .ag-cell .text-foreground,
+.ag-theme-alpine-dark.solviscope-no-row-hover .ag-row .ag-cell .text-foreground {
+  color: inherit !important;
 }
 

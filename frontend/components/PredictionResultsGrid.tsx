@@ -22,7 +22,7 @@ import {
   ChevronsUpDown,
 } from "lucide-react";
 import { prefetchStructureImage } from "@/utils/prediction";
-import { getSolubilityInfo } from "@/utils/heatmapColors";
+import { getSolubilityInfo, getBinarySolubilityInfo, BINARY_SOLUBILITY_CATEGORIES } from "@/utils/heatmapColors";
 import { SolubilityLegend } from "@/components/SolubilityLegend";
 import StructureModal from "@/components/StructureModal";
 import {
@@ -83,7 +83,7 @@ function RankHeaderComponent(props: any) {
 
   return (
     <div
-      className="flex h-full w-full cursor-pointer items-center gap-1.5 select-none"
+      className="flex h-full w-full cursor-pointer items-center justify-center gap-1.5 select-none"
       onClick={onClick}
     >
       <span className="ag-header-cell-label">
@@ -243,7 +243,9 @@ export function PredictionResultsGrid({
       {
         field: "solvent1_smiles",
         headerName: isPureMode ? "Solvent Structure" : "Solvent1 Structure",
-        width: 160,
+        width: 120,
+        wrapHeaderText: true,
+        autoHeaderHeight: true,
         cellRenderer: StructureCellRenderer,
         cellRendererParams: { onOpenModal: setModalSmiles },
         sortable: false,
@@ -255,7 +257,9 @@ export function PredictionResultsGrid({
         {
           field: "comp_1",
           headerName: "Fraction (Solvent1)",
-          width: 140,
+          width: 110,
+          wrapHeaderText: true,
+          autoHeaderHeight: true,
           valueFormatter: (p: any) => p.value?.toFixed(2),
           cellClass: "text-center",
         },
@@ -269,7 +273,9 @@ export function PredictionResultsGrid({
         {
           field: "solvent2_smiles",
           headerName: "Solvent2 Structure",
-          width: 160,
+          width: 120,
+          wrapHeaderText: true,
+          autoHeaderHeight: true,
           cellRenderer: StructureCellRenderer,
           cellRendererParams: { onOpenModal: setModalSmiles },
           sortable: false,
@@ -280,20 +286,22 @@ export function PredictionResultsGrid({
         {
           field: "comp_2",
           headerName: "Fraction (Solvent2)",
-          width: 140,
+          width: 110,
+          wrapHeaderText: true,
+          autoHeaderHeight: true,
           valueFormatter: (p: any) => p.value?.toFixed(2),
           cellClass: "text-center",
         }
       ]),
-      ...(isPureMode ? [
-        {
-          field: "predicted_score",
-          headerName: "Predicted(logS)",
-          width: 150,
-          valueFormatter: (p: any) => p.value?.toFixed(4),
-          cellClass: "text-center font-bold",
-        }
-      ] : [])
+      {
+        field: "predicted_score",
+        headerName: isPureMode ? "Predicted(logS)" : "Predicted LogS (log10 g/100g solvent)",
+        width: isPureMode ? 150 : 270,
+        wrapHeaderText: !isPureMode,
+        autoHeaderHeight: !isPureMode,
+        valueFormatter: (p: any) => p.value?.toFixed(2),
+        cellClass: "text-center font-bold",
+      }
     ];
     return cols;
   }, [isPureMode]);
@@ -319,13 +327,12 @@ export function PredictionResultsGrid({
     params.api.sizeColumnsToFit();
   }, []);
 
-  // ── Row styling (pure mode only: predicted_score is logS) ────────────────
+  // ── Row styling (predicted_score is logS) ───────────────────────────────
   const getRowStyle = useCallback(
     (params: any) => {
-      if (!isPureMode) return undefined;
       const score = params.data?.predicted_score;
       if (score == null || Number.isNaN(Number(score))) return undefined;
-      const info = getSolubilityInfo(Number(score));
+      const info = isPureMode ? getSolubilityInfo(Number(score)) : getBinarySolubilityInfo(Number(score));
       return {
         backgroundColor: info.color,
         color: info.textColor,
@@ -353,7 +360,7 @@ export function PredictionResultsGrid({
       { header: "Fraction 1", key: "comp_1", width: 12 },
       { header: "Fraction 2", key: "comp_2", width: 12 },
       { header: "Temp (K)", key: "temperature", width: 12 },
-      { header: "Predicted Score", key: "predicted_score", width: 14 },
+      { header: isPureMode ? "Predicted Score" : "Predicted LogS (log10 g/100g solvent)", key: "predicted_score", width: isPureMode ? 14 : 28 },
     ];
 
     // Style header row
@@ -598,14 +605,12 @@ export function PredictionResultsGrid({
       </div>
 
       {/* ── AG Grid ──────────────────────────────────────────────────────── */}
-      {isPureMode && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <SolubilityLegend />
-        </div>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SolubilityLegend categories={isPureMode ? undefined : BINARY_SOLUBILITY_CATEGORIES} />
+      </div>
 
       <div
-        className={`ag-theme-alpine flex-1 min-h-0 rounded-xl overflow-hidden${isPureMode ? " solviscope-no-row-hover" : ""}`}
+        className={`ag-theme-alpine flex-1 min-h-0 rounded-xl overflow-hidden solviscope-no-row-hover`}
       >
         <AgGridReact
           rowData={rowData}

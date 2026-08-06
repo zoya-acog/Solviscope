@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PredictionResultsGrid, PredictionResult } from './PredictionResultsGrid';
 import { PureAnalysisResults, PureAnalysisData } from './PureAnalysisResults';
 import { Loader2, AlertCircle } from 'lucide-react';
-import { SOLVENTS } from './PredictionWizard';
+import { CUSTOM_SOLVENTS } from './PredictionWizard';
 
 interface ValidatedRow {
   formulationId: string;
@@ -23,10 +23,11 @@ interface Props {
   temperature: string;
   solventSystem?: string;
   validatedRows?: ValidatedRow[];
+  soluteName?: string;
 }
 
 export function PredictionResultsLoader({
-  inputType, soluteSmiles, solvent1Smiles, solvent2Smiles, comp1, temperature, solventSystem, validatedRows = []
+  inputType, soluteSmiles, solvent1Smiles, solvent2Smiles, comp1, temperature, solventSystem, validatedRows = [], soluteName = ""
 }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +47,7 @@ export function PredictionResultsLoader({
             const response = await fetch('/api/predict/pure-solvents', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ solute_smiles: soluteSmiles }),
+              body: JSON.stringify({ solute_smiles: soluteSmiles, solute_name: soluteName || undefined }),
             });
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || 'Failed to fetch pure solvent analysis');
@@ -113,8 +114,8 @@ export function PredictionResultsLoader({
               // Endpoint returns { predictions: [responseData] }
               const rawPredictions: PredictionResult[] = data.predictions || [];
               const mappedPredictions = rawPredictions.map((p) => {
-                const s1Match = SOLVENTS.find(s => s.smiles === p.solvent1_smiles);
-                const s2Match = SOLVENTS.find(s => s.smiles === p.solvent2_smiles);
+                const s1Match = CUSTOM_SOLVENTS.find(s => s.smiles === p.solvent1_smiles);
+                const s2Match = CUSTOM_SOLVENTS.find(s => s.smiles === p.solvent2_smiles);
                 return {
                   ...p,
                   solvent1_name: s1Match ? s1Match.label : p.solvent1_name,
