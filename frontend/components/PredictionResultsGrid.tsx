@@ -295,7 +295,7 @@ export function PredictionResultsGrid({
       ]),
       {
         field: "predicted_score",
-        headerName: isPureMode ? "Predicted(logS)" : "Predicted LogS (log10 g/100g solvent)",
+        headerName: isPureMode ? "Predicted(logS)" : "Predicted solubility in log10(g solute / 100 g solvent mixture)",
         width: isPureMode ? 150 : 270,
         wrapHeaderText: !isPureMode,
         autoHeaderHeight: !isPureMode,
@@ -360,7 +360,7 @@ export function PredictionResultsGrid({
       { header: "Fraction 1", key: "comp_1", width: 12 },
       { header: "Fraction 2", key: "comp_2", width: 12 },
       { header: "Temp (K)", key: "temperature", width: 12 },
-      { header: isPureMode ? "Predicted Score" : "Predicted LogS (log10 g/100g solvent)", key: "predicted_score", width: isPureMode ? 14 : 28 },
+      { header: isPureMode ? "Predicted Score" : "Predicted solubility in log10(g solute / 100 g solvent mixture)", key: "predicted_score", width: isPureMode ? 14 : 28 },
     ];
 
     // Style header row
